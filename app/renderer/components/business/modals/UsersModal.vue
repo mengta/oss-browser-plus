@@ -33,17 +33,17 @@
         </tr>
         <tr v-for="item in filtered" :key="item.UserId" data-testid="users-row">
           <td class="break">
-            <a href="javascript:;" data-testid="users-name" @click="showUpdate(item)">{{ item.UserName }}</a>
+            <a href="#" data-testid="users-name" @click="showUpdate(item)">{{ item.UserName }}</a>
             <span v-if="item.DisplayName">({{ item.DisplayName }})</span>
           </td>
           <td>{{ truncate(item.Comments, 30) }}</td>
           <td>{{ formatDateTime(item.UpdateDate) }}</td>
           <td>
-            <a href="javascript:;" class="text-primary" data-testid="users-update" @click="showUpdate(item)">{{ t('update') }}</a>
+            <a href="#" class="text-primary" data-testid="users-update" @click="showUpdate(item)">{{ t('update') }}</a>
             |
-            <a href="javascript:;" class="text-primary" data-testid="users-ak" @click="showAK(item)">{{ t('aks') }}</a>
+            <a href="#" class="text-primary" data-testid="users-ak" @click="showAK(item)">{{ t('aks') }}</a>
             |
-            <a href="javascript:;" class="text-danger" data-testid="users-remove" @click="showRemove(item)">{{ t('delete') }}</a>
+            <a href="#" class="text-danger" data-testid="users-remove" @click="showRemove(item)">{{ t('delete') }}</a>
           </td>
         </tr>
       </table>

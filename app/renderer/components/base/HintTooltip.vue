@@ -21,7 +21,7 @@
         @mouseleave="hide"
       >
         {{ text }}
-        <a v-if="linkUrl" class="hint-link" href="javascript:void(0)" data-testid="hint-link" @click="openLink">{{ linkText }}</a>
+        <a v-if="linkUrl" class="hint-link" href="#" data-testid="hint-link" @click="openLink">{{ linkText }}</a>
       </div>
     </Teleport>
   </span>

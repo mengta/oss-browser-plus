@@ -10,6 +10,7 @@ import OthersModal from '@renderer/components/business/preview/OthersModal.vue';
 import CodeModal from '@renderer/components/business/preview/CodeModal.vue';
 import FlvPlayer from '@renderer/components/base/FlvPlayer.vue';
 import FilesPage from '@renderer/pages/FilesPage.vue';
+import ModalHost from '@renderer/components/base/ModalHost.vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { createRendererI18n } from '@renderer/i18n/index.js';
 import { useUiStore } from '@renderer/stores/ui.js';
@@ -352,6 +353,28 @@ describe('FilesPage：按文件类型分发预览弹窗', () => {
       await wrapper.find('[data-testid="file-open-link"]').trigger('click');
       expect(openSpy.mock.calls[openSpy.mock.calls.length - 1][0]).toBe(expected);
     }
+  });
+});
+
+describe('ModalHost：预览弹窗异步组件', () => {
+  it('ui.open(preview-picture) 渲染 picture-modal（模块命名空间已解包）', async () => {
+    installOss({});
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useAuthStore(pinia).info = { id: 'LTAI', secret: 'sk' };
+    const router = createRouter({
+      history: createWebHashHistory(),
+      routes: [{ path: '/', name: 'files', component: { template: '<div/>' } }],
+    });
+    const wrapper = mount(ModalHost, {
+      global: { plugins: [pinia, router, createRendererI18n()] },
+    });
+    const ui = useUiStore(pinia);
+    ui.open('preview-picture', { objectInfo: OBJECT_INFO, bucketInfo: BUCKET_INFO, fileType: { type: 'picture' } });
+    await flushPromises();
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="picture-modal"]').exists()).toBe(true);
   });
 });
 

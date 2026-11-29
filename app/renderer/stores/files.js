@@ -66,19 +66,41 @@ function mergeSortedItems(current, incoming, cmp) {
   return mergeTwoSorted(curFolders, newFolders, cmp).concat(mergeTwoSorted(curFiles, newFiles, cmp));
 }
 
+// head 响应头大小写兼容：主进程回传的是扁平化纯对象，历史数据可能保留原始大小写
+function headerOf(headers, name) {
+  if (!headers) return undefined;
+  if (headers[name] !== undefined) return headers[name];
+  const lower = String(name).toLowerCase();
+  for (const key of Object.keys(headers)) {
+    if (String(key).toLowerCase() === lower) return headers[key];
+  }
+  return undefined;
+}
+
+// aliyun-sdk 的 head 回调是驼峰平铺字段（ContentLength/LastModified/...），
+// ali-oss 风格是 res.headers；两套结构都要能解析出列表所需的元数据。
+function metaOf(data, headers, headerName, camelName) {
+  const fromHeaders = headerOf(headers, headerName);
+  if (fromHeaders !== undefined && fromHeaders !== null && fromHeaders !== '') return fromHeaders;
+  if (data && data[camelName] !== undefined && data[camelName] !== null && data[camelName] !== '') {
+    return data[camelName];
+  }
+  return '';
+}
+
 export function headToItem(data, key) {
-  const headers = (data && data.res && data.res.headers) || {};
+  const headers = (data && data.res && data.res.headers) || (data && data.headers) || {};
   const name = String(key || '').split('/').pop() || key;
   return {
     name,
     path: key,
     isFile: true,
     isFolder: false,
-    size: Number(headers['content-length'] || (data && data.size) || 0),
-    lastModified: headers['last-modified'] || (data && data.lastModified) || '',
-    type: headers['content-type'] || (data && data.type) || '',
-    etag: String(headers.etag || (data && data.etag) || '').replace(/"/g, ''),
-    storageClass: headers['x-oss-storage-class'] || (data && data.storageClass) || '',
+    size: Number(metaOf(data, headers, 'content-length', 'ContentLength') || (data && data.size) || 0),
+    lastModified: metaOf(data, headers, 'last-modified', 'LastModified') || (data && data.lastModified) || '',
+    type: metaOf(data, headers, 'content-type', 'ContentType') || (data && data.type) || '',
+    etag: String(metaOf(data, headers, 'etag', 'ETag') || (data && data.etag) || '').replace(/"/g, ''),
+    storageClass: metaOf(data, headers, 'x-oss-storage-class', 'StorageClass') || (data && data.storageClass) || '',
   };
 }
 

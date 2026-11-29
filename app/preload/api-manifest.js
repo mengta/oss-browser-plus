@@ -396,11 +396,11 @@ module.exports = {
           scope: '仅文件页对象编辑',
         },
         checkFileExists: {
-          name: '检查对象是否存在',
-          purpose: '上传/复制前重名判定',
-          params: '{ bucket, key }',
-          result: '成功 { ok:true, data:boolean }；失败 OSS_ERROR',
-          scope: '仅文件页上传与复制流程',
+          name: '检查对象是否存在（读取 head 元数据）',
+          purpose: '单文件 ossPath 登录与上传/复制前重名判定',
+          params: '(region, bucket, key)',
+          result: '成功 { ok:true, data:{ status, meta, headers, res:{ headers } } }（纯对象，可跨 IPC）；失败 OSS_ERROR',
+          scope: '仅文件页单文件登录与重名判定',
         },
         checkFolderExists: {
           name: '检查目录是否存在',

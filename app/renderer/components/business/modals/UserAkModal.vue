@@ -34,9 +34,9 @@
           <td :class="item.Status === 'Active' ? 'text-primary' : 'text-danger'">{{ item.Status }}</td>
           <td>{{ formatDateTime(item.UpdateDate) }}</td>
           <td>
-            <a href="javascript:;" class="text-primary" data-testid="user-ak-status" @click="updateStatus(item)">{{ t('update') }}</a>
+            <a href="#" class="text-primary" data-testid="user-ak-status" @click="updateStatus(item)">{{ t('update') }}</a>
             |
-            <a href="javascript:;" class="text-danger" data-testid="user-ak-remove" @click="showRemove(item)">{{ t('delete') }}</a>
+            <a href="#" class="text-danger" data-testid="user-ak-remove" @click="showRemove(item)">{{ t('delete') }}</a>
           </td>
         </tr>
       </table>

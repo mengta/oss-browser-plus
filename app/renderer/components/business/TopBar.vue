@@ -6,7 +6,7 @@
     @dblclick="onTitlebarDblClick"
   >
     <div class="navbar-header">
-      <a class="navbar-brand" href="javascript:void(0)" data-testid="topbar-brand" :title="appName" @click="openModal('about')">
+      <a class="navbar-brand" href="#" data-testid="topbar-brand" :title="appName" @click="openModal('about')">
         <img v-if="logo" :src="logo" width="18" class="brand-logo" alt="" />
       </a>
 
@@ -21,22 +21,22 @@
 
       <ul class="nav navbar-nav navbar-right topbar-right">
         <li v-if="!isSts">
-          <a href="javascript:void(0)" data-testid="topbar-users" @click="openModal('users')">
+          <a href="#" data-testid="topbar-users" @click="openModal('users')">
             <AppIcon name="users" class="tb-icon" /> {{ t('users') }}
           </a>
         </li>
         <li v-if="!isSts">
-          <a href="javascript:void(0)" data-testid="topbar-fav" @click="openModal('fav-list')">
+          <a href="#" data-testid="topbar-fav" @click="openModal('fav-list')">
             <AppIcon name="star" class="tb-icon" /> {{ t('bookmarks') }}
           </a>
         </li>
         <li>
-          <a href="javascript:void(0)" data-testid="topbar-settings" @click="openModal('settings')">
+          <a href="#" data-testid="topbar-settings" @click="openModal('settings')">
             <AppIcon name="cog" class="tb-icon" /> {{ t('settings') }}
           </a>
         </li>
         <li>
-          <a href="javascript:void(0)" data-testid="topbar-about" @click="openModal('about')">
+          <a href="#" data-testid="topbar-about" @click="openModal('about')">
             <AppIcon name="info-circle" class="tb-icon" /> {{ t('about') }}
           </a>
         </li>
@@ -49,24 +49,24 @@
           >
             <AppIcon name="hourglass" class="tb-icon" /> {{ t('tempCert') }}: {{ t('auth.authToken.info.leftTime') }}: {{ remainingText }}
           </HintTooltip>
-          <a v-else href="javascript:void(0)" data-testid="topbar-account">
+          <a v-else href="#" data-testid="topbar-account">
             <AppIcon name="user" class="tb-icon" />
             <span v-if="authInfo.desc">{{ shortDesc }} ({{ idPrefix }}..)</span>
             <span v-else>{{ authInfo.id }}</span>
           </a>
         </li>
         <li>
-          <a href="javascript:void(0)" data-testid="topbar-logout" @click="logout"><AppIcon name="power-off" class="tb-icon" /> {{ t('logout') }}</a>
+          <a href="#" data-testid="topbar-logout" @click="logout"><AppIcon name="power-off" class="tb-icon" /> {{ t('logout') }}</a>
         </li>
       </ul>
     </div>
 
     <form v-else class="navbar-form navbar-right" data-testid="topbar-mini">
       <div class="form-inline form-group">
-        <a href="javascript:void(0)" class="mini-link" data-testid="topbar-settings" @click="openModal('settings')">
+        <a href="#" class="mini-link" data-testid="topbar-settings" @click="openModal('settings')">
           <AppIcon name="cog" class="tb-icon" /> {{ t('settings') }}
         </a>
-        <a href="javascript:void(0)" class="mini-link" data-testid="topbar-about" @click="openModal('about')">
+        <a href="#" class="mini-link" data-testid="topbar-about" @click="openModal('about')">
           <AppIcon name="info-circle" class="tb-icon" /> {{ t('about') }}
         </a>
       </div>

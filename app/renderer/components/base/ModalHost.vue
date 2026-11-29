@@ -51,12 +51,18 @@ import GetAddressModal from '../business/modals/GetAddressModal.vue';
 import GrantTokenModal from '../business/modals/GrantTokenModal.vue';
 import GrantModalCode from '../business/modals/GrantModalCode.vue';
 import GrantModal from '../business/modals/GrantModal.vue';
-// 预览类弹窗按需加载：首屏不必解析图片/媒体/文档/代码预览代码
-const PictureModal = defineAsyncComponent(() => import('../business/preview/PictureModal.vue'));
-const MediaModal = defineAsyncComponent(() => import('../business/preview/MediaModal.vue'));
-const DocModal = defineAsyncComponent(() => import('../business/preview/DocModal.vue'));
-const OthersModal = defineAsyncComponent(() => import('../business/preview/OthersModal.vue'));
-const CodeModal = defineAsyncComponent(() => import('../business/preview/CodeModal.vue'));
+// 预览类弹窗按需加载：首屏不必解析图片/媒体/文档/代码预览代码。
+// esbuild iife 打包下动态 import 返回模块命名空间且无 __esModule 标记，
+// Vue 无法自动取 default，须显式解包，否则注册表拿到模块对象导致弹窗渲染为空。
+function lazyModal(loader) {
+  return defineAsyncComponent(() => loader().then((mod) => (mod && mod.default ? mod.default : mod)));
+}
+
+const PictureModal = lazyModal(() => import('../business/preview/PictureModal.vue'));
+const MediaModal = lazyModal(() => import('../business/preview/MediaModal.vue'));
+const DocModal = lazyModal(() => import('../business/preview/DocModal.vue'));
+const OthersModal = lazyModal(() => import('../business/preview/OthersModal.vue'));
+const CodeModal = lazyModal(() => import('../business/preview/CodeModal.vue'));
 
 // 弹窗宿主：渲染 ui.stack。
 // dialog-* 项由 ConfirmDialog 承载；业务弹窗按 registry 注册表渲染。

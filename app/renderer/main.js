@@ -35,6 +35,19 @@ export function createRendererApp() {
     window.addEventListener('error', (event) => {
       reportError('window-error', event && event.error, event && event.message);
     });
+    // 占位链接统一用 href="#"：捕获阶段阻止默认跳转，避免 hash 路由被重置；
+    // 同时兜底拦截历史 javascript: 链接（CSP script-src 'self' 会阻断其导航并报错）。
+    document.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target;
+        const link = target && target.closest ? target.closest('a[href="#"], a[href^="javascript:"]') : null;
+        if (link) {
+          event.preventDefault();
+        }
+      },
+      true
+    );
   }
 
   return { app, router, store, i18n, snapshot };

@@ -17,7 +17,7 @@
       </div>
 
       <div class="line">
-        <a href="javascript:void(0)" data-testid="grant-token-toggle-policy" @click="showPolicy = !showPolicy">
+        <a href="#" data-testid="grant-token-toggle-policy" @click="showPolicy = !showPolicy">
           [{{ t(showPolicy ? 'simplePolicy.lb3.2' : 'simplePolicy.lb3.1') }}]
         </a>
       </div>
@@ -46,14 +46,14 @@
       <div class="line">
         {{ t('genAuthToken.message3.1') }}:
         <small class="muted">{{ t('genAuthToken.message3.2', message5) }}</small>
-        <a href="javascript:void(0)" :title="t('auth.authToken.tooltip')" @click="openRoleHelp">?</a>
+        <a href="#" :title="t('auth.authToken.tooltip')" @click="openRoleHelp">?</a>
       </div>
       <select v-model="roleArn" class="form-control" :disabled="roles.length === 0" data-testid="grant-token-role" required>
         <option value="">{{ roles.length === 0 ? t('nodata') : t('chooseone') }}</option>
         <option v-for="role in roles" :key="role.Arn" :value="role.Arn">{{ role.RoleName }}</option>
       </select>
       <small v-if="roles.length === 0">
-        <a href="javascript:void(0)" data-testid="grant-token-create-role" @click="openRoleConsole">{{ t('goto.create.role') }}</a>
+        <a href="#" data-testid="grant-token-create-role" @click="openRoleConsole">{{ t('goto.create.role') }}</a>
       </small>
 
       <div v-if="token" class="token-block" data-testid="grant-token-result">

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { useFilesStore } from '@renderer/stores/files.js';
+import { useFilesStore, headToItem } from '@renderer/stores/files.js';
 
 // B3-01：files store 单一来源契约（导航/分页/搜索/视图/排序/选中/重置）
 const VIEW_LS_KEY = 'is-list-view';
@@ -268,5 +268,62 @@ describe('files store：reset（账号切换清空）', () => {
     expect(store.isBucketList).toBe(true);
     expect(store.hasMore).toBe(false);
     expect(store.isLoading).toBe(false);
+  });
+});
+describe('headToItem：单文件 head 元数据解析', () => {
+  it('读取 res.headers 小写键：size/lastModified/type/storageClass', () => {
+    const item = headToItem(
+      {
+        res: {
+          headers: {
+            'content-length': '12',
+            'content-type': 'text/plain',
+            'last-modified': 'Thu, 01 Jan 2026 00:00:00 GMT',
+            'x-oss-storage-class': 'Standard',
+          },
+        },
+      },
+      'only/a.txt'
+    );
+    expect(item.name).toBe('a.txt');
+    expect(item.isFolder).toBe(false);
+    expect(item.size).toBe(12);
+    expect(item.lastModified).toBe('Thu, 01 Jan 2026 00:00:00 GMT');
+    expect(item.type).toBe('text/plain');
+    expect(item.storageClass).toBe('Standard');
+  });
+
+  it('兼容扁平 headers 与大小写混合键', () => {
+    const item = headToItem(
+      {
+        headers: {
+          'Content-Length': '2048',
+          'Content-Type': 'image/png',
+          'Last-Modified': 'Fri, 02 Jan 2026 00:00:00 GMT',
+        },
+      },
+      'only/a.png'
+    );
+    expect(item.size).toBe(2048);
+    expect(item.type).toBe('image/png');
+    expect(item.lastModified).toBe('Fri, 02 Jan 2026 00:00:00 GMT');
+  });
+
+  it('兼容 aliyun-sdk 驼峰平铺字段', () => {
+    const item = headToItem(
+      {
+        ContentLength: '4096',
+        ContentType: 'application/json',
+        ETag: '"abc123"',
+        LastModified: 'Sat, 03 Jan 2026 00:00:00 GMT',
+        StorageClass: 'IA',
+      },
+      'only/a.json'
+    );
+    expect(item.size).toBe(4096);
+    expect(item.type).toBe('application/json');
+    expect(item.lastModified).toBe('Sat, 03 Jan 2026 00:00:00 GMT');
+    expect(item.storageClass).toBe('IA');
+    expect(item.etag).toBe('abc123');
   });
 });

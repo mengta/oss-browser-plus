@@ -2,10 +2,10 @@
   <div class="transfer-dock" data-testid="transfer-dock">
     <!-- 折叠态（等价 frame.html:2-12）：upDone/总数 计数入口，点击展开对应 tab -->
     <div v-if="!transferStore.visible" class="trans-dock-btn">
-      <a href="javascript:void(0)" data-testid="dock-upload" @click="openTab('upload')">
+      <a href="#" data-testid="dock-upload" @click="openTab('upload')">
         {{ t('upload') }} {{ transferStore.uploadDone }}/{{ transferStore.uploads.length }}
       </a>
-      <a href="javascript:void(0)" data-testid="dock-download" @click="openTab('download')">
+      <a href="#" data-testid="dock-download" @click="openTab('download')">
         {{ t('download') }} {{ transferStore.downloadDone }}/{{ transferStore.downloads.length }}
       </a>
     </div>
@@ -18,7 +18,7 @@
           data-testid="tab-upload"
           :class="{ active: transferStore.activeTab !== 'download' }"
         >
-          <a href="javascript:void(0)" @click="transferStore.setVisible(true, 'upload')">
+          <a href="#" @click="transferStore.setVisible(true, 'upload')">
             {{ t('upload') }}
             <label class="badge" data-testid="tab-upload-count">
               {{ transferStore.uploadDone }}/{{ transferStore.uploads.length }}
@@ -30,7 +30,7 @@
           data-testid="tab-download"
           :class="{ active: transferStore.activeTab === 'download' }"
         >
-          <a href="javascript:void(0)" @click="transferStore.setVisible(true, 'download')">
+          <a href="#" @click="transferStore.setVisible(true, 'download')">
             {{ t('download') }}
             <label class="badge" data-testid="tab-download-count">
               {{ transferStore.downloadDone }}/{{ transferStore.downloads.length }}

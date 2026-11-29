@@ -255,7 +255,29 @@ const { $state, Toast, ALY, AliOSS, USER_AGENT, log, state, rootScope, currentAu
           if (err) {
             b(err);
           } else {
-            a(data);
+            // aliyun-sdk 的 head 回调是驼峰平铺字段（ContentLength/LastModified/ContentType/...）；
+            // ali-oss 风格则是 res.headers。两种都归一化为小写纯对象，避免跨 IPC 克隆失败与字段丢失。
+            var rawHeaders = (data && data.res && data.res.headers) || (data && data.headers) || {};
+            var plainHeaders = {};
+            Object.keys(rawHeaders).forEach(function(k) {
+              plainHeaders[k] = rawHeaders[k];
+            });
+            var pick = function(headerName, camelName) {
+              if (plainHeaders[headerName] === undefined && data && data[camelName] !== undefined) {
+                plainHeaders[headerName] = data[camelName];
+              }
+            };
+            pick('content-length', 'ContentLength');
+            pick('content-type', 'ContentType');
+            pick('last-modified', 'LastModified');
+            pick('etag', 'ETag');
+            pick('x-oss-storage-class', 'StorageClass');
+            a({
+              status: (data && data.status) || 200,
+              meta: (data && data.Metadata) || (data && data.meta) || null,
+              headers: plainHeaders,
+              res: { headers: plainHeaders }
+            });
           }
         });
       });

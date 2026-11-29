@@ -12,7 +12,7 @@
       <div v-else class="about-opensource">
         <small class="text-muted">
           {{ t('opensource.address') }}:
-          <a href="javascript:;" data-testid="about-opensource-link" @click.prevent="openURL('https://github.com/mengta/oss-browser-plus')">https://github.com/mengta/oss-browser-plus</a>
+          <a href="#" data-testid="about-opensource-link" @click.prevent="openURL('https://github.com/mengta/oss-browser-plus')">https://github.com/mengta/oss-browser-plus</a>
         </small>
       </div>
 

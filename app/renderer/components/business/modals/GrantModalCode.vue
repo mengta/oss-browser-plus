@@ -3,7 +3,7 @@
     <div class="grant-code" data-testid="grant-code-modal">
       <div class="title">{{ t('auth.tokenLogin') }}:</div>
       <pre class="code" data-testid="grant-code-content">{{ code }}</pre>
-      <a href="javascript:void(0)" data-testid="grant-code-copy" @click="copy">{{ t('click.copy') }}</a>
+      <a href="#" data-testid="grant-code-copy" @click="copy">{{ t('click.copy') }}</a>
     </div>
     <template #footer>
       <button type="button" class="st-btn" data-testid="grant-code-close" @click="onClose">{{ t('close') }}</button>

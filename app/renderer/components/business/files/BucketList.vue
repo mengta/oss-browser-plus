@@ -26,13 +26,13 @@
           <td>
             <span class="bucket-name" :class="{ 'text-warning': item.storageClass !== 'Archive' }">
               <AppIcon name="database" />
-              <a href="javascript:void(0)" @click="enterBucket(item)">{{ item.name }}</a>
+              <a href="#" @click="enterBucket(item)">{{ item.name }}</a>
             </span>
           </td>
           <td>{{ item.region }}</td>
           <td>{{ formatTime(item.creationDate || item.creationTime) }}</td>
           <td class="col-actions">
-            <a href="javascript:void(0)" data-testid="bucket-row-delete" @click.stop="removeBucket(item)">
+            <a href="#" data-testid="bucket-row-delete" @click.stop="removeBucket(item)">
               {{ t('delete') }}
             </a>
           </td>

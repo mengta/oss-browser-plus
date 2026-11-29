@@ -52,7 +52,7 @@
               <span :class="{ 'text-danger': item.status === 'failed' }">{{ t('status.' + item.status) || item.status }}</span>
               <a
                 v-if="item.status === 'failed' && item.message"
-                href="javascript:void(0)"
+                href="#"
                 class="msg"
                 data-testid="upload-row-message"
                 :title="messageText(item)"

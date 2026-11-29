@@ -38,7 +38,7 @@
             <td class="col-upload" :title="item.uploadId">{{ item.uploadId }}</td>
             <td>{{ formatTime(item.initiated) }}</td>
             <td class="col-actions">
-              <a href="javascript:void(0)" data-testid="multipart-row-delete" @click="deleteOne(item)">
+              <a href="#" data-testid="multipart-row-delete" @click="deleteOne(item)">
                 {{ t('delete') }}
               </a>
             </td>

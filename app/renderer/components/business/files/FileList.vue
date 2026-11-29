@@ -46,13 +46,13 @@
                   :title="row.icon.tip"
                 />
                 <template v-if="row.item.isFolder">
-                  <a href="javascript:void(0)" data-testid="file-folder-link" @click.stop="enterFolder(row.item)">
+                  <a href="#" data-testid="file-folder-link" @click.stop="enterFolder(row.item)">
                     {{ row.shortName }}
                   </a>
                 </template>
                 <template v-else>
                   <a
-                    href="javascript:void(0)"
+                    href="#"
                     data-testid="file-open-link"
                     :class="{ muted: isUploading(row.item) }"
                     @click.stop="openItem(row.item)"
@@ -73,7 +73,7 @@
             <td class="col-actions">
               <a
                 v-if="row.canAddress"
-                href="javascript:void(0)"
+                href="#"
                 data-testid="file-row-address"
                 @click.stop="emitAction('address', row.item)"
               >
@@ -81,7 +81,7 @@
               </a>
               <a
                 v-if="row.canDownload"
-                href="javascript:void(0)"
+                href="#"
                 data-testid="file-row-download"
                 @click.stop="emitAction('download', row.item)"
               >
@@ -89,13 +89,13 @@
               </a>
               <a
                 v-if="row.canRestore"
-                href="javascript:void(0)"
+                href="#"
                 data-testid="file-row-restore"
                 @click.stop="emitAction('restore', row.item)"
               >
                 {{ t('restore') }}
               </a>
-              <a href="javascript:void(0)" data-testid="file-row-delete" @click.stop="emitAction('delete', row.item)">
+              <a href="#" data-testid="file-row-delete" @click.stop="emitAction('delete', row.item)">
                 {{ t('delete') }}
               </a>
             </td>

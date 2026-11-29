@@ -15,7 +15,7 @@
       </div>
 
       <div class="line">
-        <a href="javascript:void(0)" data-testid="grant-toggle-policy" @click="showPolicy = !showPolicy">
+        <a href="#" data-testid="grant-toggle-policy" @click="showPolicy = !showPolicy">
           [{{ t(showPolicy ? 'simplePolicy.lb3.2' : 'simplePolicy.lb3.1') }}]
         </a>
       </div>
@@ -70,7 +70,7 @@
         </div>
         <div v-if="!smtpFrom" class="text-danger">
           {{ t('new.user.email.noset') }}
-          <a href="javascript:void(0)" data-testid="grant-open-settings" @click="openSettings">{{ t('new.user.email.noset.open') }}</a>
+          <a href="#" data-testid="grant-open-settings" @click="openSettings">{{ t('new.user.email.noset.open') }}</a>
         </div>
       </fieldset>
     </form>

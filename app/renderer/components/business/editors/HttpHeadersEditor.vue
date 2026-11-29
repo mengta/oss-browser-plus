@@ -71,7 +71,7 @@
         <h5>
           {{ t('userMetaData') }}
           <a
-            href="javascript:;"
+            href="#"
             class="pull-right btn btn-xs btn-success"
             data-testid="meta-add"
             @click="metaItems.unshift({ key: '', value: '' })"
@@ -97,7 +97,7 @@
           </td>
           <td>
             <a
-              href="javascript:;"
+              href="#"
               class="text-danger"
               data-testid="meta-remove"
               @click="metaItems.splice(index, 1)"

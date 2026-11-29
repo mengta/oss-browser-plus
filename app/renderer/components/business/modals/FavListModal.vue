@@ -11,11 +11,11 @@
         </tr>
         <tr v-for="item in favorites.items" :key="item.url" data-testid="fav-row">
           <td class="break">
-            <a href="javascript:;" data-testid="fav-url" @click="goTo(item.url)">{{ item.url }}</a>
+            <a href="#" data-testid="fav-url" @click="goTo(item.url)">{{ item.url }}</a>
           </td>
           <td>{{ formatDateTime(item.time) }}</td>
           <td>
-            <a href="javascript:;" class="fav-remove" data-testid="fav-remove" @click="removeFav(item)">{{ t('delete') }}</a>
+            <a href="#" class="fav-remove" data-testid="fav-remove" @click="removeFav(item)">{{ t('delete') }}</a>
           </td>
         </tr>
       </table>

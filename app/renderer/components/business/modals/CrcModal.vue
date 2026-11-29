@@ -5,7 +5,7 @@
 
       <div class="crc-doc">
         {{ t('crc.desc') }}
-        <a href="javascript:void(0)" data-testid="crc-doc-link" @click="openDoc">{{ t('crc.link') }}</a>
+        <a href="#" data-testid="crc-doc-link" @click="openDoc">{{ t('crc.link') }}</a>
       </div>
     </div>
     <template #footer>

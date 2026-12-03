@@ -4,6 +4,26 @@ use bridge::system::{
     EMPTY_RELEASE_NOTES, RELEASE_NOTES_LANGS,
 };
 
+fn fixture_dir() -> String {
+    if cfg!(windows) {
+        "C:\\Users\\fixture".to_string()
+    } else {
+        "/tmp/fixture".to_string()
+    }
+}
+
+fn fixture_path(name: &str) -> String {
+    format!("{}/{}", fixture_dir().replace('\\', "/"), name)
+}
+
+fn traversal_path() -> &'static str {
+    if cfg!(windows) {
+        "C:\\Users\\..\\Windows"
+    } else {
+        "/tmp/../etc/passwd"
+    }
+}
+
 #[test]
 fn dialog_properties_outside_whitelist_are_rejected() {
     assert!(validate_dialog_properties(&[]).is_ok());
@@ -26,9 +46,9 @@ fn dialog_properties_outside_whitelist_are_rejected() {
 #[test]
 fn dialog_default_path_with_parent_traversal_is_rejected() {
     assert!(validate_dialog_default_path(None).is_ok());
-    assert!(validate_dialog_default_path(Some("C:\\Users\\fixture")).is_ok());
+    assert!(validate_dialog_default_path(Some(&fixture_dir())).is_ok());
     assert_eq!(
-        validate_dialog_default_path(Some("C:\\Users\\..\\Windows"))
+        validate_dialog_default_path(Some(traversal_path()))
             .unwrap_err()
             .code(),
         "BAD_PATH"
@@ -55,16 +75,15 @@ fn only_http_urls_may_be_opened_externally() {
 
 #[test]
 fn show_in_folder_requires_absolute_path() {
-    assert!(validate_item_path("C:\\Users\\fixture\\a.txt").is_ok());
+    let absolute = fixture_path("a.txt");
+    assert!(validate_item_path(&absolute).is_ok());
     assert_eq!(
         validate_item_path("a.txt").unwrap_err().code(),
         "INVALID_ARG"
     );
     assert_eq!(validate_item_path("").unwrap_err().code(), "INVALID_ARG");
     assert_eq!(
-        validate_item_path("C:\\Users\\..\\Windows")
-            .unwrap_err()
-            .code(),
+        validate_item_path(traversal_path()).unwrap_err().code(),
         "BAD_PATH"
     );
 }
@@ -97,9 +116,11 @@ fn release_notes_path_is_whitelisted_and_falls_back_to_placeholder() {
 fn selected_path_registry_grants_only_chosen_paths() {
     let registry = SelectedPathRegistry::new();
     assert!(registry.is_empty());
-    registry.grant("C:\\Users\\fixture\\chosen.txt").unwrap();
-    assert!(registry.contains("C:\\Users\\fixture\\chosen.txt"));
-    assert!(!registry.contains("C:\\Users\\fixture\\other.txt"));
+    let chosen = fixture_path("chosen.txt");
+    let other = fixture_path("other.txt");
+    registry.grant(&chosen).unwrap();
+    assert!(registry.contains(&chosen));
+    assert!(!registry.contains(&other));
     assert_eq!(registry.len(), 1);
     assert!(registry.grant("relative.txt").is_err());
     registry.clear();

@@ -161,3 +161,12 @@ jobs:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           files: artifacts/**/*.zip
           generate_release_notes: true
+      - name: Recreate release with only current artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          FILES=$(find artifacts -type f -name '*.zip' | tr '\n' ' ')
+          gh release delete "$TAG_NAME" --yes
+          gh release create "$TAG_NAME" $FILES --title "$TAG_NAME" --generate-notes

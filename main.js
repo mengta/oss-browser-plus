@@ -192,6 +192,23 @@ ipcMain.handle("app:get-static-server-port", () => {
   return activePort;
 });
 
+// Electron 的 koa 静态服务把 static/ 挂在根路径（无 /static 前缀、无 token）；
+// 返回与 Tauri system.getStaticUrl 同形状的地址，供 FlvPlayer 复用。
+ipcMain.handle("app:get-static-url", (_event, targetPath) => {
+  if (typeof targetPath !== "string" || !targetPath || targetPath.indexOf("..") >= 0) {
+    var invalid = new Error("invalid static path");
+    invalid.code = "INVALID_ARG";
+    throw invalid;
+  }
+  var activePort = staticServer.current();
+  if (!activePort) {
+    var unavailable = new Error("static server unavailable");
+    unavailable.code = "UNAVAILABLE";
+    throw unavailable;
+  }
+  return "http://127.0.0.1:" + activePort + "/" + targetPath.replace(/^\/+/, "");
+});
+
 ipcMain.handle("app:open-dev-tools", () => {
   process.env["DEBUG"] = "ali-oss";
   win.webContents.openDevTools();

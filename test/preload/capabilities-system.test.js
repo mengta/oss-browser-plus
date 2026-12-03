@@ -30,6 +30,24 @@ describe('preload capabilities/system 应用通道', () => {
     await expect(system.getStaticServerPort()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
   });
 
+  it('getStaticUrl 返回静态服务地址并校验路径/就绪态', async () => {
+    electron.ipcRenderer.invoke.mockResolvedValueOnce('http://127.0.0.1:7123/flv-player.html');
+    await expect(system.getStaticUrl('flv-player.html')).resolves.toBe(
+      'http://127.0.0.1:7123/flv-player.html'
+    );
+    expect(electron.ipcRenderer.invoke).toHaveBeenCalledWith(
+      'app:get-static-url',
+      'flv-player.html'
+    );
+
+    await expect(system.getStaticUrl('../secret')).rejects.toMatchObject({ code: 'INVALID_ARG' });
+
+    electron.ipcRenderer.invoke.mockResolvedValueOnce('');
+    await expect(system.getStaticUrl('flv-player.html')).rejects.toMatchObject({
+      code: 'UNAVAILABLE',
+    });
+  });
+
   it('主进程无响应时按超时拒绝', async () => {
     vi.useFakeTimers();
     electron.ipcRenderer.invoke.mockReturnValueOnce(new Promise(() => {}));

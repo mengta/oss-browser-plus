@@ -39,7 +39,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<tauri::menu::Menu<
     let edit_menu = Submenu::with_items(app, "编辑", true, &[&undo, &copy, &paste])?;
 
     let minimize = PredefinedMenuItem::minimize(app, Some("最小化"))?;
-    let zoom = PredefinedMenuItem::zoom(app, Some("缩放"))?;
+    let zoom = PredefinedMenuItem::maximize(app, Some("缩放"))?;
     let window_menu = Submenu::with_items(app, "窗口", true, &[&minimize, &zoom])?;
 
     Menu::with_items(app, &[&app_menu, &edit_menu, &window_menu])

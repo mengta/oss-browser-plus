@@ -6,6 +6,7 @@ const { ipcRenderer, shell, webUtils } = require('electron');
 
 const CHANNELS = {
   staticServerPort: 'app:get-static-server-port',
+  staticUrl: 'app:get-static-url',
   openDevTools: 'app:open-dev-tools',
   refreshPage: 'app:refresh-page',
   installRestart: 'app:install-restart',
@@ -103,6 +104,17 @@ async function getStaticServerPort() {
   const port = await invoke(CHANNELS.staticServerPort, [], DEFAULT_TIMEOUT);
   if (!Number.isFinite(port)) throw codedError('UNAVAILABLE', 'static server port is not ready');
   return port;
+}
+
+async function getStaticUrl(targetPath) {
+  if (typeof targetPath !== 'string' || !targetPath || targetPath.indexOf('..') >= 0) {
+    throw codedError('INVALID_ARG', 'invalid static path');
+  }
+  const url = await invoke(CHANNELS.staticUrl, [targetPath], DEFAULT_TIMEOUT);
+  if (typeof url !== 'string' || !url) {
+    throw codedError('UNAVAILABLE', 'static server is not ready');
+  }
+  return url;
 }
 
 async function openDevTools() {
@@ -318,6 +330,7 @@ function subscribeMigration(callback) {
 
 module.exports = {
   getStaticServerPort,
+  getStaticUrl,
   openDevTools,
   refreshPage,
   installAndRestart,

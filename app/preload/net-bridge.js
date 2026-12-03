@@ -18,7 +18,7 @@ const DOMAIN_ORDER = [
 
 const MINIMAL_FALLBACK = {
   bootstrap: ['get'],
-  system: ['getStaticServerPort', 'openExternal', 'showOpenDialog'],
+  system: ['getStaticServerPort', 'getStaticUrl', 'openExternal', 'showOpenDialog'],
 };
 
 const CAPABILITY_LOADERS = {

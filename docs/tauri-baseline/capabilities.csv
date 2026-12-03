@@ -1,0 +1,126 @@
+domain,method,exposed,sync,timeoutMs,channel,scope,purpose
+bootstrap,get,true,true,8000,,全局只读，仅首屏消费，不允许页面传入或覆盖,首屏读取应用标识、版本、定制信息、文案包、配置目录、静态服务端口与平台标识
+system,getStaticServerPort,true,false,8000,app:get-static-server-port,全局可用，只读,flv 预览与本地静态资源 URL 拼接
+system,openDevTools,true,false,8000,app:open-dev-tools,全局可用,设置页与应用菜单中的调试入口
+system,refreshPage,true,false,8000,app:refresh-page,全局可用,设置变更后重载界面
+system,installAndRestart,true,false,8000,app:install-restart,仅在升级流程中由升级界面调用,升级包就绪后替换并重启应用
+system,showOpenDialog,true,false,60000,dialog:show-open-dialog,全局可用，仅用户主动触发,上传选择文件、导入配置、下载保存目录
+system,openExternal,true,false,8000,,全局可用，仅限链接打开,打开帮助文档、发布说明与自定义链接
+system,showItemInFolder,true,false,8000,,全局可用，仅定位不读取内容,定位已下载文件或配置目录
+system,clipboardReadText,true,false,8000,clipboard:read-text,全局可用，仅文本,导入配置粘贴
+system,clipboardWriteText,true,false,8000,clipboard:write-text,全局可用，仅文本,复制错误详情、授权码、任务路径
+system,readReleaseNotes,true,false,8000,,全局可用，只读发布目录,关于页与更新提示展示版本变更
+system,reportError,true,false,8000,app:renderer-error,全局可用，仅错误上报,渲染层异常经主进程限流 + 脱敏写入日志（send，不阻塞）
+system,detectInternalEndpoint,true,false,8000,,仅在账号设置场景可用,内网加速地址可用性判定（现状保留能力未启用）
+system,pathDirname,true,true,8000,false,全局可用，纯计算,"本地路径父目录计算（替代渲染层 require(""path"")）"
+system,pathJoin,true,true,8000,false,全局可用，纯计算,多段路径拼接（平台语义）
+system,pathBasename,true,true,8000,false,全局可用，纯计算,路径末段提取
+system,pathRelative,true,true,8000,false,全局可用，纯计算,相对路径计算（下载目录保持层级）
+system,getPathForFile,true,true,8000,false,仅文件页拖拽上传,Electron 32+ 移除 File.path 后的官方替代（webUtils.getPathForFile），供拖拽上传
+system,minimizeWindow,true,false,8000,window:minimize,全局可用,无边框自绘标题栏的最小化按钮
+system,toggleMaximizeWindow,true,false,8000,window:toggle-maximize,全局可用,无边框自绘标题栏的最大化/还原按钮与标题栏空白区双击
+system,closeWindow,true,false,8000,window:close,全局可用,无边框自绘标题栏的关闭按钮
+system,isWindowMaximized,true,false,8000,window:is-maximized,全局可用，只读,标题栏最大化/还原图标初始化
+system,subscribeWindowState,true,false,8000,,全局可用，仅标题栏,最大化状态变化（系统按钮/吸附/标题栏双击）时刷新图标
+system,unsubscribeWindowState,true,false,8000,,全局可用，仅标题栏,标题栏组件卸载时释放事件监听
+system,subscribeDragDrop,true,false,8000,false,仅文件页拖拽上传,Tauri 壳接收系统级 drag-drop 事件并投递绝对路径数组；Electron 下由 getPathForFile 提供路径
+system,subscribeMigration,true,false,8000,false,仅首启迁移提示,首启旧数据迁移进度提示（阶段/当前项/完成数/总数）
+credentials,isAvailable,true,true,8000,credentials:is-available,全局可用，只读判定,判定操作系统凭证服务是否可用以决定 v2 或 v2d 降级
+credentials,isAvailableAsync,true,false,8000,credentials:is-available-async,全局可用，只读判定,启动预热异步探测，避免首屏同步 IPC 阻塞
+credentials,protect,true,true,8000,credentials:protect,全局可用，仅凭证写入路径,v2 密文写入前的系统级封装
+credentials,release,true,true,8000,credentials:release,全局可用，仅凭证读取路径,v2 密文读取时的系统级解封
+credentials,aesGcmEncrypt,true,true,8000,,全局可用，仅凭证与 SMTP 密文路径,v2 密文的对称加密（算法固定，不可传算法名）
+credentials,aesGcmDecrypt,true,true,8000,,全局可用，仅凭证与 SMTP 密文路径,v2 密文的对称解密（算法固定，不可传算法名）
+credentials,legacyCipher,true,true,8000,,仅在 v1 兼容读写路径可用,旧格式密文写入兼容
+credentials,legacyDecipher,true,true,8000,,仅在 v1 兼容读取路径可用,旧格式密文读取兼容
+digest,sha256Hex,true,true,8000,,全局可用，纯计算,进度文件名脱敏与密文完整性校验
+storage,readProgress,true,false,8000,,仅传输任务恢复场景，根目录固定 ~/.oss-browser,恢复未完成上传/下载任务
+storage,writeProgress,true,false,8000,,仅传输任务场景,保存上传/下载任务进度（1000ms 防抖后调用）
+storage,listProgress,true,false,8000,,仅传输任务恢复场景,探测旧命名进度文件并迁移
+storage,renameProgress,true,false,8000,,仅传输任务迁移场景,旧命名向脱敏命名迁移
+storage,readFavorites,true,false,8000,,仅收藏功能,加载收藏列表
+storage,writeFavorites,true,false,8000,,仅收藏功能,保存收藏列表
+oss,createFolder,true,false,8000,,仅文件页操作,在 Bucket 当前前缀下新建目录占位对象
+oss,createBucket,true,false,8000,,仅文件页 Bucket 管理,新建 Bucket
+oss,restoreFile,true,false,8000,,仅文件页对象操作,归档存储对象恢复可读
+oss,loadStorageStatus,true,false,8000,,仅文件页 Bucket 信息,展示 Bucket 存储用量与类型
+oss,getMeta,true,false,8000,,仅文件页对象操作,文件详情与 HTTP 头编辑
+oss,getFileInfo,true,false,8000,,仅文件页对象操作,与读取元数据同源，供文件详情使用
+oss,setMeta,true,false,8000,,仅文件页对象编辑,修改对象 HTTP 头
+oss,setMeta2,true,false,8000,,仅文件页对象编辑,兼容既有调用签名的元数据写入
+oss,checkFileExists,true,false,8000,,仅文件页单文件登录与重名判定,单文件 ossPath 登录与上传/复制前重名判定
+oss,checkFolderExists,true,false,8000,,仅文件页目录操作,目录创建与移动前判定
+oss,listAllBuckets,true,false,8000,,仅文件页 Bucket 列表,Bucket 列表加载
+oss,listAllFiles,true,false,8000,,仅文件页搜索场景,递归搜索与全量导出
+oss,listFiles,true,false,8000,,仅文件页列表,文件列表分页加载
+oss,getContent,true,false,8000,,仅文件页预览,文本预览与编辑
+oss,saveContent,true,false,8000,,仅文件页编辑,文本编辑保存
+oss,probeUrl,true,false,8000,app:probe-url,全局可用，仅地址探测,获取地址弹窗的可用性探测（渲染层 CSP 收紧后由主进程代发）
+oss,getImageBase64Url,true,false,8000,,仅文件页预览,图片预览
+oss,loadObjectSymlinkMeta,true,false,8000,,仅文件页对象属性,符号链接对象展示
+oss,putObjectSymlinkMeta,true,false,8000,,仅文件页对象属性编辑,符号链接对象创建
+oss,moveFile,true,false,8000,,仅文件页对象操作,对象复制后删除原对象
+oss,copyFiles,true,false,8000,,仅文件页对象操作,批量复制到目标前缀
+oss,stopCopyFiles,true,false,8000,,仅文件页批量操作进行中,中断进行中的批量复制
+oss,deleteFiles,true,false,8000,,仅文件页对象操作,删除选中对象
+oss,deleteMultiFiles,true,false,8000,,仅文件页对象操作,超过单次上限时分片删除
+oss,deleteFolder,true,false,8000,,仅文件页目录操作,删除目录及其全部对象
+oss,stopDeleteFiles,true,false,8000,,仅文件页批量操作进行中,中断进行中的批量删除
+oss,listAllUploads,true,false,8000,,仅文件页维护操作,清理残留分片上传
+oss,abortAllUploads,true,false,8000,,仅文件页维护操作,清理残留分片上传
+oss,deleteBucket,true,false,8000,,仅文件页 Bucket 管理,删除空 Bucket
+oss,listAllCustomDomains,true,false,8000,,仅文件页域名选择,域名选择与对象 URL 生成
+oss,listUsableAccelarateDomains,true,false,8000,,仅文件页域名选择,传输加速域名选择
+oss,getBucketACL,true,false,8000,,仅文件页权限管理,Bucket 授权查看
+oss,updateBucketACL,true,false,8000,,仅在授权弹窗中可用,Bucket 授权修改
+oss,getACL,true,false,8000,,仅文件页权限管理,对象授权查看
+oss,updateACL,true,false,8000,,仅在授权弹窗中可用,对象授权修改
+oss,getClient,false,false,8000,,仅 preload 内部（transfer 能力复用）,内部传输链路复用 SDK 客户端
+oss,parseOSSPath,false,false,8000,,不暴露（渲染层纯函数）,纯字符串解析 oss://bucket/key，供渲染层复用
+oss,getOssEndpoint,true,false,8000,,仅文件页域名生成,按 region 生成访问端点
+oss,parseRestoreInfo,false,false,8000,,不暴露（渲染层纯函数）,解析解冻状态响应头
+oss,signatureUrl,true,false,8000,,仅文件页对象操作,对象外链与预览签名
+oss,getClient2,false,false,8000,,仅 preload 内部,内部按自定义域名构建客户端
+oss,getClient3,false,false,8000,,仅 preload 内部,内部按加速域名构建客户端
+oss,signatureUrl2,true,false,8000,,仅文件页对象操作,自定义域名下的对象外链
+sts,assumeRole,true,false,8000,,仅登录页调用,子账号临时凭证登录
+ram,listUsers,true,false,8000,,仅子账号 AK 弹窗,子账号 AK 管理列表
+ram,listGroups,true,false,8000,,仅子账号 AK 弹窗,用户组策略查看
+ram,listRoles,true,false,8000,,仅子账号 AK 弹窗,角色策略查看
+ram,createPolicy,true,false,8000,,仅子账号 AK 弹窗,为用户授予最小权限策略
+ram,getPolicy,true,false,8000,,仅子账号 AK 弹窗,策略内容展示
+ram,attachPolicyToRole,true,false,8000,,仅子账号 AK 弹窗,角色授权
+ram,attachPolicyToGroup,true,false,8000,,仅子账号 AK 弹窗,用户组授权
+ram,attachPolicyToUser,true,false,8000,,仅子账号 AK 弹窗,用户授权
+ram,detachPolicyFromUser,true,false,8000,,仅子账号 AK 弹窗,用户授权回收
+ram,listPoliciesForUser,true,false,8000,,仅子账号 AK 弹窗,用户授权现状展示
+ram,getUser,true,false,8000,,仅子账号 AK 弹窗,用户信息展示
+ram,createUser,true,false,8000,,仅子账号 AK 弹窗,新建子账号
+ram,updateUser,true,false,8000,,仅子账号 AK 弹窗,修改子账号信息
+ram,deleteUser,true,false,8000,,仅子账号 AK 弹窗,删除子账号
+ram,createAccessKey,true,false,8000,,仅子账号 AK 弹窗,为子账号生成 AK
+ram,updateAccessKey,true,false,8000,,仅子账号 AK 弹窗,启停子账号 AK
+ram,deleteAccessKey,true,false,8000,,仅子账号 AK 弹窗,删除子账号 AK
+ram,listAccessKeys,true,false,8000,,仅子账号 AK 弹窗,子账号 AK 列表展示
+mail,sendTest,true,false,20000,mail:sendTest,仅设置页 SMTP 测试,SMTP 配置连通性验证
+mail,send,true,false,20000,mail:send,仅分享/授权邮件场景,授权码/地址分享等业务邮件发送
+mail,validateConfig,true,false,8000,,仅设置页 SMTP 表单,保存前字段合法性校验
+transfer,createUpload,true,false,0,,仅文件页上传,文件/目录上传入队
+transfer,pause,true,false,0,,仅传输中心,暂停上传或下载
+transfer,resume,true,false,0,,仅传输中心,恢复已暂停任务
+transfer,cancel,true,false,0,,仅传输中心,取消上传或下载并清理临时状态
+transfer,clear,true,false,0,,仅传输中心,移除已完成/已取消任务
+transfer,createDownload,true,false,0,,仅文件页下载,对象下载入队
+transfer,getTasks,true,false,0,,仅传输中心,传输中心列表展示
+transfer,subscribe,true,false,0,false,仅传输中心与文件页,实时刷新任务进度
+transfer,unsubscribe,true,false,0,false,仅传输中心与文件页,释放进度事件监听
+transfer,retry,true,false,0,,仅传输中心,失败任务重新入队
+transfer,clearFailed,true,false,0,,仅传输中心,批量移除失败任务记录
+transfer,errorDetail,true,false,0,,仅传输中心,展示错误码与 requestId 并支持复制
+transfer,scanFolder,true,false,0,,仅文件页上传入口,文件夹上传的目录递归（Vue3-B3-06 O-14，渲染层无 fs 后由主进程承载）
+transfer,ensureDirs,true,false,0,,仅文件页下载入口,目录下载的本地 mkdir -p（Vue3-B3-07，渲染层无 fs 后由主进程承载）
+upgrade,check,true,false,8000,,仅关于页与启动检查,拉取升级清单并比较版本
+upgrade,download,true,false,8000,,仅升级流程,下载并校验升级包（crc64/md5 校验 + rename 落位）
+upgrade,install,true,false,8000,,仅升级流程,安装已下载升级包并重启
+upgrade,subscribe,true,false,8000,false,仅关于页,升级状态变化实时反馈
+upgrade,unsubscribe,true,false,8000,false,仅关于页,释放升级状态监听

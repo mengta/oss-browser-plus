@@ -16,9 +16,9 @@
     },
     {
       "file": "app/preload/api-manifest.js",
-      "lines": 994,
+      "lines": 1023,
       "batch": "6d-未纳入",
-      "reason": "Q-2 默认不纳入；本批次新增 reportError/probeUrl/isAvailableAsync 三个条目"
+      "reason": "Q-2 默认不纳入；本批次新增 reportError/probeUrl/isAvailableAsync 三个条目；RT B0-009 追加 subscribeDragDrop/subscribeMigration 与 migration:state 事件（1015 行）"
     },
     {
       "file": "node/ossstore/lib/upload-job.js",
@@ -34,37 +34,37 @@
     },
     {
       "file": "app/renderer/stores/transfer.js",
-      "lines": 780,
+      "lines": 865,
       "batch": "6e-未纳入",
       "reason": "Q-2 默认不纳入（transfer store 拆分为后续项），长期豁免；本批次新增订阅异步信封退订、登出清理与上传完成事件"
     },
     {
       "file": "app/renderer/pages/FilesPage.vue",
-      "lines": 688,
+      "lines": 692,
       "batch": "6e-未纳入",
       "reason": "Q-2 默认不纳入（页面 composable 抽离为后续项），长期豁免；本批次新增上传完成自动刷新与单文件预设路径探测"
     },
     {
       "file": "main.js",
-      "lines": 794,
+      "lines": 801,
       "batch": "长期",
       "reason": "主进程 IPC 聚合入口；本批次新增日志/端口/安全拦截/探测与错误上报链路，及 probe-url IPC 信封"
     },
     {
       "file": "node/i18n/ja-JP.js",
-      "lines": 605,
+      "lines": 608,
       "batch": "不计入",
       "reason": "语言资源表（本批次新增登录页 17 组 login.* 与 CRC/错误边界等 key）"
     },
     {
       "file": "node/i18n/en-US.js",
-      "lines": 602,
+      "lines": 605,
       "batch": "不计入",
       "reason": "语言资源表（本批次新增登录页 17 组 login.* 与 CRC/错误边界等 key）"
     },
     {
       "file": "node/i18n/zh-CN.js",
-      "lines": 582,
+      "lines": 585,
       "batch": "不计入",
       "reason": "语言资源表（本批次新增登录页 17 组 login.* 与 CRC/错误边界等 key）"
     },

@@ -79,7 +79,14 @@ function onSubmit() {
       setTimeout(() => filesStore.loadObjects(true), 300);
       emit('close', true);
     })
-    .catch(() => {});
+    .catch((err) => {
+      const code = (err && err.code) || '';
+      const raw = String((err && err.message) || '');
+      const denied =
+        code === 'NO_PERMISSION' || /AccessDenied|Forbidden|forbidden|没有权限|not authorized/i.test(raw);
+      const text = denied ? t('files.error.noPermission') : raw || code || t('folder.create');
+      toast.push(text, 'danger');
+    });
 }
 </script>
 

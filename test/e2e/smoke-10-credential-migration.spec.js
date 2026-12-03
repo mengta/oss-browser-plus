@@ -9,7 +9,7 @@
 
 const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
-const { launchApp } = require('./helpers/launch.js');
+const { launchApp, angularShim } = require('./helpers/launch.js');
 const SEL = require('./helpers/selectors.js');
 const { evpBytesToKey } = require('../helpers/crypto-legacy.js');
 
@@ -56,6 +56,9 @@ test('存量凭证惰性迁移：v1/v0 读取即升级，无明文无旧密文�
     },
     [v1Seal(KEEP_PLAIN), v1Seal(HIS_PLAIN), JSON.stringify(SMTP_PRESET)]
   );
+
+  // 注入最小 Angular 垫片（Tauri 驱动默认不注入；Electron 已全局注入，重复注入幂等）
+  await page.addInitScript(angularShim);
 
   // ② 触发：reload → loginCtrl init 读取 auth-keep（getRemember）与 auth-his（listHistories）→ 惰性迁移
   await page.reload();

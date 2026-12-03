@@ -20,7 +20,14 @@
     >
       <AppIcon name="chevron-right" />
     </button>
-    <button type="button" class="btn-icon" data-testid="address-go-up" title="Up" @click="goUp">
+    <button
+      type="button"
+      class="btn-icon"
+      data-testid="address-go-up"
+      title="Up"
+      :disabled="!canGoUp"
+      @click="goUp"
+    >
       <AppIcon name="arrow-up" />
     </button>
     <button type="button" class="btn-icon" data-testid="address-refresh" title="Refresh" @click="refresh">
@@ -40,7 +47,7 @@
       >
         <span class="crumb crumb-root" data-testid="crumb-root" @click.stop="navigateLevel(-1)">oss://</span>
         <template v-if="bucket">
-          <span class="sep">/</span>
+
           <span class="crumb crumb-bucket" data-testid="crumb-bucket" :title="bucket" @click.stop="navigateLevel(0)">{{ bucket }}</span>
           <span class="sep">/</span>
         </template>
@@ -165,13 +172,10 @@ function goAhead() {
   navigate(address.value);
 }
 
-// 等价 goUp：根地址直接 go() 刷新；否则 pop 一级目录
+// 等价 goUp：逐级 pop 目录；bucket 根（含 oss:// 桶列表）没有上一级，按钮禁用。
 function goUp() {
+  if (!canGoUp.value) return;
   const addr = getAddress(address.value);
-  if (addr === 'oss://') {
-    go();
-    return;
-  }
   const rest = addr.slice(6).replace(/^\/+/, '').replace(/\/+$/, '');
   const parts = rest.split('/');
   parts.pop();
@@ -193,6 +197,9 @@ const segments = computed(() => {
   const parts = value.split('/');
   return parts.length > 1 ? parts.slice(1) : [];
 });
+
+// bucket 根为 oss://bucket/，目录层级为空时没有上一级；oss:// 桶列表同样禁用。
+const canGoUp = computed(() => segments.value.length > 0);
 
 function navigateLevel(level) {
   if (level < 0) {

@@ -9,20 +9,33 @@ const os = nodeRequire('os');
 
 let tmpHome;
 let storage;
+let originalAppData;
+let originalXdgDataHome;
 
 beforeEach(() => {
   tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'oss-storage-'));
+  originalAppData = process.env.APPDATA;
+  originalXdgDataHome = process.env.XDG_DATA_HOME;
+  process.env.APPDATA = tmpHome;
+  process.env.XDG_DATA_HOME = tmpHome;
   vi.spyOn(os, 'homedir').mockReturnValue(tmpHome);
   storage = loadPreload('capabilities/storage.js');
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  if (originalAppData === undefined) delete process.env.APPDATA;
+  else process.env.APPDATA = originalAppData;
+  if (originalXdgDataHome === undefined) delete process.env.XDG_DATA_HOME;
+  else process.env.XDG_DATA_HOME = originalXdgDataHome;
   fs.rmSync(tmpHome, { recursive: true, force: true });
 });
 
 function configDir() {
-  return path.join(tmpHome, '.oss-browser');
+  if (process.platform === 'darwin') {
+    return path.join(tmpHome, 'Library', 'Application Support', 'oss-browser-plus');
+  }
+  return path.join(tmpHome, 'oss-browser-plus');
 }
 
 describe('preload capabilities/storage 进度文件', () => {
@@ -181,14 +194,14 @@ describe('preload capabilities/bootstrap', () => {
 
     const snapshot = bootstrap.get();
 
-    expect(snapshot.appId).toBe('oss-browser');
-    expect(snapshot.appTitle).toBe('OSS Browser');
+    expect(snapshot.appId).toBe('oss-browser-plus');
+    expect(snapshot.appTitle).toBe('OSS Browser Plus');
     expect(snapshot.logo).toBe('icons/icon.png');
     expect(snapshot.aboutHtml).toBe('');
     expect(snapshot.appName).toBeNull();
     expect(snapshot.releaseNotesUrl).toContain('release-notes');
     expect(snapshot.upgradeUrl).toContain('upgrade.json');
-    expect(snapshot.configPath).toBe(path.join(tmpHome, '.oss-browser'));
+    expect(snapshot.configPath).toBe(configDir());
     expect(snapshot.platform).toBe(process.platform);
     expect(snapshot.appVersion).toMatch(/^\d+\.\d+\.\d+/);
   });
@@ -231,7 +244,7 @@ describe('preload capabilities/bootstrap', () => {
       expect(snapshot.appId).toBe('custom-id');
       expect(snapshot.appVersion).toBe('9.9.9');
       expect(snapshot.appName).toBeNull();
-      expect(snapshot.appTitle).toBe('OSS Browser');
+      expect(snapshot.appTitle).toBe('OSS Browser Plus');
     } finally {
       spy.mockRestore();
     }

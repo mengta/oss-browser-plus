@@ -1,0 +1,38 @@
+{
+  "documentedFrom": "app/renderer/services/prog-naming.js（sha256 前 16 hex + 旧命名并列）",
+  "cases": [
+    {
+      "input": {
+        "prefix": "upprog_",
+        "ak": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "newName": "upprog_60748efe96034ed2.json",
+        "legacyName": "upprog_LTAI-FIXTURE-ACCESS.json",
+        "sha256Hex": "60748efe96034ed235c3da0ac1a627dbcdf1db987f4011b7b895311347407519"
+      }
+    },
+    {
+      "input": {
+        "prefix": "upprog_",
+        "ak": ""
+      },
+      "expected": {
+        "newName": "upprog_e3b0c44298fc1c14.json",
+        "legacyName": "upprog_.json",
+        "sha256Hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "input": {
+        "prefix": "upprog_",
+        "ak": "ak-with-中文"
+      },
+      "expected": {
+        "newName": "upprog_448193f2c354e9d4.json",
+        "legacyName": "upprog_ak-with-中文.json",
+        "sha256Hex": "448193f2c354e9d4709ebc9aaadeb0d2db6f92d51a443c876a2275c891de6bc6"
+      }
+    }
+  ]
+}

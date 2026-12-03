@@ -8,7 +8,9 @@
 //   4) 启动链路无未捕获渲染层异常，且 app-ready 标记落地
 
 const { test, expect } = require('@playwright/test');
-const { launchApp } = require('./helpers/launch.js');
+const { launchApp } = require('./helpers/driver.js');
+
+const IS_TAURI = process.env.E2E_DRIVER === 'tauri';
 
 const DOMAINS = [
   'bootstrap',
@@ -94,6 +96,7 @@ test('preload 白名单暴露 11 个域且渲染层无 Node 能力', async () =>
 });
 
 test('BrowserWindow 安全基线：contextIsolation 开启、nodeIntegration 关闭', async () => {
+  test.skip(IS_TAURI, 'Tauri 无 Electron BrowserWindow webPreferences');
   const prefs = await app.evaluate(async ({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows()[0];
     const web = win.webContents.getLastWebPreferences();
@@ -131,7 +134,7 @@ test('bootstrap 快照字段完整（应用标识/版本/平台/语言包）', a
   expect(snap.data.appTitle).toBeTruthy();
   expect(snap.data.appVersion).toMatch(/^\d+\.\d+\.\d+/);
   expect(['win32', 'darwin', 'linux']).toContain(snap.data.platform);
-  expect(snap.data.configPath).toContain('.oss-browser');
+  expect(snap.data.configPath).toContain('oss-browser-plus');
   expect(Object.keys(snap.data.locales).length).toBeGreaterThan(0);
 });
 

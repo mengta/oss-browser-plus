@@ -1,5 +1,5 @@
 module.exports = {
-  "app.name": "OSS浏览器",
+  "app.name": "OSS Browser Plus",
   language: "语言",
   name: "名称",
   type: "类型",
@@ -83,6 +83,7 @@ module.exports = {
   "auth.importConfig.success": "配置导入成功",
   "auth.importConfig.error.invalid":
     "未识别到有效配置，内容需包含 AccessKeyId、AccessKeySecret 等字段",
+  "auth.importConfig.error.missing": "缺少必填字段：{fields}",
   "auth.importConfig.placeholder":
     '支持 JSON（含嵌套 data）、XML、YAML、key:value 格式，粘贴后自动解析。示例：\naccessKeyId=STS.xxx\naccessKeySecret=xxx\nsecurityToken=xxx\nossPath=oss://bucket/path',
 
@@ -353,7 +354,7 @@ module.exports = {
 
   "genAuthToken.message4": "生成的授权码",
   "genAuthToken.message5":
-    "使用上面生成的授权码登录OSS浏览器，可以达到只拥有[{{object}}]这个{{type}}的{{privilege}}权限的效果,有效期至{{expiration}}。",
+    "使用上面生成的授权码登录 OSS Browser Plus，可以达到只拥有[{{object}}]这个{{type}}的{{privilege}}权限的效果,有效期至{{expiration}}。",
   "genAuthToken.message6.1": "确定生成",
   "genAuthToken.message6.2": "重新生成",
 
@@ -561,6 +562,7 @@ module.exports = {
   logining: "正在登录中...",
   "login.successfully": "登录成功，正在跳转...",
   "login.endpoint.error": "请确定Endpoint是否正确",
+  "login.restricted.tip": "当前账号无 Bucket 列举权限，已按预设 OSS 路径进入授权目录",
 
   "upgrade.start": "开始更新",
   "upgrade.downloading": "正在下载...",
@@ -569,13 +571,14 @@ module.exports = {
 
   "Insufficient disk space": "磁盘空间不足",
 
-  "grant.email.title": "OSS Browser 授权",
+  "grant.email.title": "OSS Browser Plus 授权",
   "grant.email.body.title":
-    "OSS Browser 目前支持2种方式登录, 您可以选择任意一种:",
+    "OSS Browser Plus 目前支持2种方式登录, 您可以选择任意一种:",
 
   "goto.create.role": "去创建角色",
   "restore.days.tips.7": "有效期范围1-7天",
 
   "security.storage.degraded": "当前环境不支持系统级加密，凭证将以本机随机密钥加密存储",
   "security.storage.savefailed": "凭证保存失败，请重试",
+  "files.error.noPermission": "没有访问权限：当前账号无权访问该目录或文件，请检查账号权限或切换到有权限的账号",
 };

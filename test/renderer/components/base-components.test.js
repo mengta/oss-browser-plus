@@ -35,12 +35,39 @@ describe('ToastHost', () => {
   it('点击/选择文案不会移除提示（允许复制，60s 自动消失）', async () => {
     const toast = useToastStore();
     toast.clear();
-    toast.push('copy-me', 'danger', 60000);
+    toast.push('copy-me', 'danger');
     const wrapper = mount(ToastHost);
     const item = wrapper.find('[data-testid="toast-item"]');
     await item.trigger('click');
     expect(toast.items.some((x) => x.message === 'copy-me')).toBe(true);
-    expect(toast.items[0].ttl).toBe(60000);
+    expect(toast.items[0].ttl).toBe(30000);
+  });
+
+  it('点击 X 关闭按钮可手动移除提示', async () => {
+    const toast = useToastStore();
+    toast.clear();
+    toast.push('closable', 'danger', 60000);
+    const wrapper = mount(ToastHost);
+    await wrapper.find('[data-testid="toast-close"]').trigger('click');
+    expect(toast.items.some((x) => x.message === 'closable')).toBe(false);
+  });
+
+  it('页面按钮点击后将错误提示重置为 5s 后消失', async () => {
+    vi.useFakeTimers();
+    const toast = useToastStore();
+    toast.clear();
+    toast.push('err-x', 'danger', 60000);
+    const wrapper = mount(ToastHost, { attachTo: document.body });
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+    btn.click();
+    expect(toast.items[0].ttl).toBe(3000);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(toast.items.some((x) => x.message === 'err-x')).toBe(false);
+    btn.remove();
+    wrapper.unmount();
+    toast.clear();
+    vi.useRealTimers();
   });
 });
 

@@ -53,7 +53,7 @@ describe('preload net-bridge 正常装配', () => {
     const result = exposedApi.bootstrap.get();
 
     expect(result.ok).toBe(true);
-    expect(result.data.appId).toBe('oss-browser');
+    expect(result.data.appId).toBe('oss-browser-plus');
     expect(result).not.toBeInstanceOf(Promise);
   });
 

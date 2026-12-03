@@ -1,5 +1,5 @@
 module.exports = {
-  "app.name": "OSS Browser",
+  "app.name": "OSS Browser Plus",
   language: "Language",
   name: "Name",
   type: "Type",
@@ -86,6 +86,7 @@ module.exports = {
   "auth.importConfig.success": "Config imported successfully",
   "auth.importConfig.error.invalid":
     "No valid config found. The content must contain AccessKeyId, AccessKeySecret, etc",
+  "auth.importConfig.error.missing": "Missing required fields: {fields}",
   "auth.importConfig.placeholder":
     'Supports JSON (with nested data), XML, YAML and key:value formats; parsed automatically after paste. Example:\naccessKeyId=STS.xxx\naccessKeySecret=xxx\nsecurityToken=xxx\nossPath=oss://bucket/path',
 
@@ -580,6 +581,7 @@ module.exports = {
   logining: "Logging in ...",
   "login.successfully": "Login successful, jumping ...",
   "login.endpoint.error": "Please make sure Endpoint is correct",
+  "login.restricted.tip": "This account cannot list buckets; opened the preset OSS path instead",
 
   "upgrade.start": "Upgrade",
   "upgrade.downloading": "Start download...",
@@ -589,13 +591,14 @@ module.exports = {
 
   "Insufficient disk space": "Insufficient disk space",
 
-  "grant.email.title": "OSS Browser Authorization",
+  "grant.email.title": "OSS Browser Plus Authorization",
   "grant.email.body.title":
-    "OSS Browser currently supports 2 ways to login, you can choose any one:",
+    "OSS Browser Plus currently supports 2 ways to login, you can choose any one:",
 
   "goto.create.role": "Go to create a role",
   "restore.days.tips.7": "Validity range 1-7 days",
 
   "security.storage.degraded": "System-level encryption is not available in this environment; credentials will be encrypted with a local random key",
   "security.storage.savefailed": "Failed to save credentials, please retry",
+  "files.error.noPermission": "Permission denied: this account cannot access this folder or file. Please check the account permissions or switch to an authorized account.",
 };

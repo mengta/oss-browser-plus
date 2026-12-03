@@ -9,9 +9,10 @@ describe('import-config-parser', () => {
   });
 
   it('JSON 嵌套 data：递归展开并取末段别名', () => {
-    const r = parse('{"code":200,"data":{"accessKeyId":"STS.nb","securityToken":"tok"}}');
+    const r = parse('{"code":200,"data":{"accessKeyId":"STS.nb","accessKeySecret":"sk","securityToken":"tok"}}');
     expect(r.type).toBe('json');
     expect(r.data.id).toBe('STS.nb');
+    expect(r.data.secret).toBe('sk');
     expect(r.data.stoken).toBe('tok');
   });
 

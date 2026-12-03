@@ -211,3 +211,16 @@ test('json without config fields returns notFound', (t) => {
 test('plain text without config fields returns notFound', (t) => {
   t.is(parser.parse('hello world this is not a config').error, 'notFound');
 });
+test('missing secret reports field name', (t) => {
+  const r = parser.parse(JSON.stringify({ accessKeyId: ID }));
+
+  t.is(r.error, 'missing');
+  t.deepEqual(r.fields, ['AccessKeySecret']);
+});
+
+test('missing access key reports field name', (t) => {
+  const r = parser.parse('accessKeySecret: ' + SECRET);
+
+  t.is(r.error, 'missing');
+  t.deepEqual(r.fields, ['AccessKeyId']);
+});

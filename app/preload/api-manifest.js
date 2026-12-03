@@ -30,6 +30,14 @@ module.exports = {
           result: '成功 { ok:true, data:number }；端口未就绪返回 UNAVAILABLE',
           scope: '全局可用，只读',
         },
+        getStaticUrl: {
+          name: '签发静态资源访问地址',
+          channel: 'app:get-static-url',
+          purpose: 'flv 预览等本地静态资源拼装带签名 token 的完整 URL',
+          params: 'path:string（相对 /static，如 flv-player.html）',
+          result: '成功 { ok:true, data:"http://127.0.0.1:<port>/static/<path>?token=..." }；未就绪 UNAVAILABLE',
+          scope: '全局可用，只读',
+        },
         openDevTools: {
           name: '切换开发者工具',
           channel: 'app:open-dev-tools',
@@ -205,6 +213,22 @@ module.exports = {
           result: '成功 { ok:true, data:true }；未知 id 亦返回 true',
           scope: '全局可用，仅标题栏',
         },
+        subscribeDragDrop: {
+          name: '订阅系统拖拽路径',
+          channel: false,
+          purpose: 'Tauri 壳接收系统级 drag-drop 事件并投递绝对路径数组；Electron 下由 getPathForFile 提供路径',
+          params: 'callback:(paths:string[])=>void（同步返回 subscriptionId）',
+          result: '成功返回 subscriptionId:string；组件卸载必须取消订阅',
+          scope: '仅文件页拖拽上传',
+        },
+        subscribeMigration: {
+          name: '订阅本地数据迁移状态',
+          channel: false,
+          purpose: '首启旧数据迁移进度提示（阶段/当前项/完成数/总数）',
+          params: 'callback:({phase,item,done,total,message})=>void（同步返回 subscriptionId）',
+          result: '成功返回 subscriptionId:string；迁移结束即注销',
+          scope: '仅首启迁移提示',
+        },
       },
     },
     credentials: {
@@ -297,7 +321,7 @@ module.exports = {
           purpose: '恢复未完成上传/下载任务',
           params: 'name:string，仅 basename，含路径分隔符返回 INVALID_ARG',
           result: '成功 { ok:true, data:{exists,content} }；非法参数 INVALID_ARG；读取失败 IO',
-          scope: '仅传输任务恢复场景，根目录固定 ~/.oss-browser',
+          scope: '仅传输任务恢复场景，根目录固定 %APPDATA%/oss-browser-plus',
         },
         writeProgress: {
           name: '写入进度文件',
@@ -984,6 +1008,11 @@ module.exports = {
       unsubscribe: 'unsubscribe',
       payload: "{state:'idle'|'checking'|'downloading'|'ready',info}",
       note: '仅关于页订阅',
+    },
+    'migration:state': {
+      domain: 'system',
+      payload: '{phase,item,done,total,message}',
+      note: '首启本地数据迁移进度；迁移完成后不再推送（Tauri 侧由 migrator 发出）',
     },
   },
   baseline: {

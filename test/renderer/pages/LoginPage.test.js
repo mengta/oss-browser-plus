@@ -49,7 +49,7 @@ describe('LoginPage', () => {
 
     expect(wrapper.find('[data-testid="login-brand"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="login-panel"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="login-brand-name"]').text()).toBe('OSS浏览器');
+    expect(wrapper.find('[data-testid="login-brand-name"]').text()).toBe('OSS Browser Plus');
     expect(wrapper.find('[data-testid="login-form-title"]').text()).toBe('连接存储账户');
     expect(wrapper.findAll('[data-testid="login-feature"]').length).toBe(3);
     expect(wrapper.find('[data-testid="login-status"]').exists()).toBe(false);
@@ -178,13 +178,15 @@ describe('LoginPage', () => {
     const toast = useToastStore();
     const errorItem = toast.items.find((item) => item.message.indexOf('InvalidAccessKeyId') >= 0);
     expect(errorItem).toBeTruthy();
-    expect(errorItem.ttl).toBe(60000);
+    expect(errorItem.ttl).toBe(30000);
     expect(router.currentRoute.value.path).toBe('/login');
 
-    // 输入内容变化时错误提示立即消失
+    // 输入内容变化后错误提示不立即消失，而是重置为 3s 后消失（全站统一）
     await wrapper.find('[data-testid="login-id"]').setValue('LTAI-NEW');
     await wrapper.vm.$nextTick();
-    expect(toast.items.some((item) => item.message.indexOf('InvalidAccessKeyId') >= 0)).toBe(false);
+    const stillItem = toast.items.find((item) => item.message.indexOf('InvalidAccessKeyId') >= 0);
+    expect(stillItem).toBeTruthy();
+    expect(stillItem.ttl).toBe(3000);
   });
 
   it('渲染 AK 历史与配置导入入口（含历史数徽标）', async () => {

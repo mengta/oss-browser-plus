@@ -66,8 +66,8 @@ const LOCALES = {
       'login.secret': 'AccessKeySecret',
     },
   },
-  'en-US': { label: 'English', content: { 'app.name': 'OSS Browser', files: 'Files', settings: 'Settings' } },
-  'ja-JP': { label: '日本語', content: { 'app.name': 'OSS Browser', files: 'ファイル' } },
+  'en-US': { label: 'English', content: { 'app.name': 'OSS Browser Plus', files: 'Files', settings: 'Settings' } },
+  'ja-JP': { label: '日本語', content: { 'app.name': 'OSS Browser Plus', files: 'ファイル' } },
 };
 
 const ITEMS = [
@@ -159,7 +159,7 @@ router.isReady().then(() => app.mount('#app'));
 
 function setupSource() {
   return `window.ossBrowser = {
-  bootstrap: { get: () => ({ ok: true, data: { platform: 'win32', appVersion: '1.21.0', appTitle: 'OSS Browser', logo: ${JSON.stringify('file:///' + toPosix(path.join(ROOT, 'dist/icons/icon.png')))}, locales: ${JSON.stringify(LOCALES)} } }) },
+  bootstrap: { get: () => ({ ok: true, data: { platform: 'win32', appVersion: '1.21.0', appTitle: 'OSS Browser Plus', logo: ${JSON.stringify('file:///' + toPosix(path.join(ROOT, 'dist/icons/icon.png')))}, locales: ${JSON.stringify(LOCALES)} } }) },
   oss: {
     listAllBuckets: () => Promise.resolve({ ok: true, data: [] }),
     listFiles: () => Promise.resolve({ ok: true, data: { data: [], marker: null } }),

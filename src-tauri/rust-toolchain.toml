@@ -1,0 +1,5 @@
+[toolchain]
+# pin 到实测可用的 stable（1.100.1，x86_64-pc-windows-msvc）；命名 toolchain 未安装时不触发下载
+channel = "stable"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

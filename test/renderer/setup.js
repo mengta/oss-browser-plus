@@ -24,6 +24,8 @@ export function installBridge() {
     },
     system: {
       getStaticServerPort: () => Promise.resolve(ok(7123)),
+      getStaticUrl: () =>
+        Promise.resolve(ok('http://127.0.0.1:7123/static/flv-player.html?token=abc')),
       openExternal: () => Promise.resolve(ok(true)),
       showItemInFolder: () => Promise.resolve(ok(true)),
       openDevTools: () => Promise.resolve(ok(true)),

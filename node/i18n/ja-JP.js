@@ -1,5 +1,5 @@
 module.exports = {
-  "app.name": "OSSブラウザ",
+  "app.name": "OSS Browser Plus",
   language: "言語",
   name: "名前",
   type: "タイプ",
@@ -85,6 +85,7 @@ module.exports = {
   "auth.importConfig.success": "設定のインポートに成功しました",
   "auth.importConfig.error.invalid":
     "有効な設定が見つかりません。AccessKeyId、AccessKeySecret などのフィールドが必要です",
+  "auth.importConfig.error.missing": "必須項目が不足しています: {fields}",
   "auth.importConfig.placeholder":
     'JSON(ネストした data を含む)、XML、YAML、key:value 形式に対応し、貼り付けると自動解析します。例:\naccessKeyId=STS.xxx\naccessKeySecret=xxx\nsecurityToken=xxx\nossPath=oss://bucket/path',
 
@@ -361,7 +362,7 @@ module.exports = {
 
   "genAuthToken.message4": "認証トークン",
   "genAuthToken.message5":
-    "上に生成された認証コードを使用して OSS ブラウザにログインすると、{{type}} [{{object}}] にアクセスする権限を得ることができます。{{expiration}} まで有効です。",
+    "上に生成された認証コードを使用して OSS Browser Plus にログインすると、{{type}} [{{object}}] にアクセスする権限を得ることができます。{{expiration}} まで有効です。",
   "genAuthToken.message6.1": "生成",
   "genAuthToken.message6.2": "再生成",
 
@@ -582,6 +583,7 @@ module.exports = {
   logining: "ログイン中...",
   "login.successfully": "ログイン完了、ジャンプ中...",
   "login.endpoint.error": "エンドポイントが正しいことを確認してください",
+  "login.restricted.tip": "このアカウントは Bucket 一覧の権限がないため、既定の OSS パスで開きました",
 
   "upgrade.start": "更新の開始",
   "upgrade.downloading": "ダウンロード開始中...",
@@ -592,13 +594,14 @@ module.exports = {
 
   "Insufficient disk space": "ディスク容量不足",
 
-  "grant.email.title": "OSSブラウザ認証",
+  "grant.email.title": "OSS Browser Plus 認証",
   "grant.email.body.title":
-    "OSS ブラウザは現在 2 つのログイン方法をサポートしています。いずれかを選択できます:",
+    "OSS Browser Plus は現在 2 つのログイン方法をサポートしています。いずれかを選択できます:",
 
   "goto.create.role": "ロールの作成",
   "restore.days.tips.7": "有効期限 1～7日",
 
   "security.storage.degraded": "この環境ではシステムレベルの暗号化を利用できないため、認証情報はローカルのランダムキーで暗号化されます",
   "security.storage.savefailed": "認証情報の保存に失敗しました。再試行してください",
+  "files.error.noPermission": "アクセス権限がありません：このアカウントはこのフォルダ/ファイルにアクセスできません。権限を確認するか、権限のあるアカウントに切り替えてください。",
 };

@@ -289,6 +289,33 @@ function reportError(payload) {
   }
 }
 
+// Tauri 迁移登记项（RT B0-009）：Electron 侧仅登记订阅句柄，事件源由 Tauri 壳提供
+const dragDropSubscriptions = new Set();
+const migrationSubscriptions = new Set();
+let dragDropSeq = 0;
+let migrationSeq = 0;
+const MAX_PASSIVE_SUBSCRIPTIONS = 32;
+
+function subscribeDragDrop(callback) {
+  if (typeof callback !== 'function') throw codedError('INVALID_ARG', 'callback must be a function');
+  const id = 'drag-' + ++dragDropSeq;
+  dragDropSubscriptions.add(id);
+  while (dragDropSubscriptions.size > MAX_PASSIVE_SUBSCRIPTIONS) {
+    dragDropSubscriptions.delete(dragDropSubscriptions.values().next().value);
+  }
+  return id;
+}
+
+function subscribeMigration(callback) {
+  if (typeof callback !== 'function') throw codedError('INVALID_ARG', 'callback must be a function');
+  const id = 'migration-' + ++migrationSeq;
+  migrationSubscriptions.add(id);
+  while (migrationSubscriptions.size > MAX_PASSIVE_SUBSCRIPTIONS) {
+    migrationSubscriptions.delete(migrationSubscriptions.values().next().value);
+  }
+  return id;
+}
+
 module.exports = {
   getStaticServerPort,
   openDevTools,
@@ -313,4 +340,6 @@ module.exports = {
   isWindowMaximized,
   subscribeWindowState,
   unsubscribeWindowState,
+  subscribeDragDrop,
+  subscribeMigration,
 };

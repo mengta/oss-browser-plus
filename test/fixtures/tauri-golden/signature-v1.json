@@ -1,0 +1,151 @@
+{
+  "documentedFrom": "node_modules/ali-oss@6.23.0/lib/common/signUtils.js（buildCanonicalString + computeSignature）",
+  "note": "resourcePath 已含 bucket 时为 path-style；仅对象键时为 virtual-host/自定义域名形态。",
+  "cases": [
+    {
+      "label": "path-style GET bucket 无参数",
+      "input": {
+        "method": "GET",
+        "resourcePath": "/demo-bucket",
+        "headers": {},
+        "parameters": {},
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "GET\n\n\n\n/demo-bucket",
+        "signature": "cq55tF/O1fqjqSGbgnO1snVo090=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:cq55tF/O1fqjqSGbgnO1snVo090="
+      }
+    },
+    {
+      "label": "PUT 对象带 content-type/md5",
+      "input": {
+        "method": "PUT",
+        "resourcePath": "/demo-bucket/a.txt",
+        "headers": {
+          "Content-Type": "text/plain",
+          "Content-MD5": "XrY7u+Ae7tCTyyK7j1rNww=="
+        },
+        "parameters": {},
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "PUT\nXrY7u+Ae7tCTyyK7j1rNww==\ntext/plain\n\n/demo-bucket/a.txt",
+        "signature": "JcmEVrQmkETm9b8BNueIMpi+bOI=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:JcmEVrQmkETm9b8BNueIMpi+bOI="
+      }
+    },
+    {
+      "label": "x-oss 头乱序输入需排序",
+      "input": {
+        "method": "GET",
+        "resourcePath": "/demo-bucket/photo.jpg",
+        "headers": {
+          "x-oss-meta-b": "2",
+          "X-OSS-META-A": " 1 ",
+          "x-oss-object-acl": "private"
+        },
+        "parameters": {},
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "GET\n\n\n\nx-oss-meta-a:1\nx-oss-meta-b:2\nx-oss-object-acl:private\n/demo-bucket/photo.jpg",
+        "signature": "Hv6ju1QR5t7pJpsOizsmQTWHBqM=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:Hv6ju1QR5t7pJpsOizsmQTWHBqM="
+      }
+    },
+    {
+      "label": "带 parameters 排序（acl/uploads）",
+      "input": {
+        "method": "GET",
+        "resourcePath": "/demo-bucket",
+        "headers": {},
+        "parameters": {
+          "uploads": "",
+          "acl": ""
+        },
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "GET\n\n\n\n/demo-bucket?acl&uploads",
+        "signature": "U+55LaMq6w6Fn5vXvOp9QBTClaI=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:U+55LaMq6w6Fn5vXvOp9QBTClaI="
+      }
+    },
+    {
+      "label": "虚拟主机 style 资源串（/key）",
+      "input": {
+        "method": "GET",
+        "resourcePath": "/deep/dir/中文 对象.txt",
+        "headers": {},
+        "parameters": {},
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "GET\n\n\n\n/deep/dir/中文 对象.txt",
+        "signature": "sM4qNpN++hHUw2lF25tdDunRJ3E=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:sM4qNpN++hHUw2lF25tdDunRJ3E="
+      }
+    },
+    {
+      "label": "x-oss-date + security-token",
+      "input": {
+        "method": "GET",
+        "resourcePath": "/demo-bucket/token.txt",
+        "headers": {
+          "x-oss-security-token": "CAIS-FIXTURE",
+          "x-oss-date": "Sat, 29 Nov 2026 00:00:00 GMT"
+        },
+        "parameters": {},
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "GET\n\n\nSat, 29 Nov 2026 00:00:00 GMT\nx-oss-date:Sat, 29 Nov 2026 00:00:00 GMT\nx-oss-security-token:CAIS-FIXTURE\n/demo-bucket/token.txt",
+        "signature": "hyvSdWXO5fozPcvWGbdPHUaF7bE=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:hyvSdWXO5fozPcvWGbdPHUaF7bE="
+      }
+    },
+    {
+      "label": "DELETE bucket（expires 模式）",
+      "input": {
+        "method": "DELETE",
+        "resourcePath": "/empty-bucket",
+        "headers": {},
+        "parameters": {},
+        "expires": "1764374400",
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "DELETE\n\n\n1764374400\n/empty-bucket",
+        "signature": "RagF6UcbVyf5fY05p12BSVghmc0=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:RagF6UcbVyf5fY05p12BSVghmc0="
+      }
+    },
+    {
+      "label": "自定义域名 path-style 前缀",
+      "input": {
+        "method": "HEAD",
+        "resourcePath": "/oss-browser-plus/release/app.zip",
+        "headers": {
+          "Content-Type": "application/zip"
+        },
+        "parameters": {
+          "x-oss-process": ""
+        },
+        "expires": null,
+        "accessKeyId": "LTAI-FIXTURE-ACCESS"
+      },
+      "expected": {
+        "canonicalString": "HEAD\n\napplication/zip\n\n/oss-browser-plus/release/app.zip?x-oss-process",
+        "signature": "mNkPnn1DA/72IPWkK4DKe/siCUc=",
+        "authorization": "OSS LTAI-FIXTURE-ACCESS:mNkPnn1DA/72IPWkK4DKe/siCUc="
+      }
+    }
+  ]
+}

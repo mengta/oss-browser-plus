@@ -164,6 +164,9 @@ describe('AddressBar：面包屑导航', () => {
     expect(wrapper.find('[data-testid="crumb-root"]').text()).toBe('oss://');
     expect(wrapper.find('[data-testid="crumb-bucket"]').text()).toBe('demo');
     expect(wrapper.find('[data-testid="crumb-1"]').text()).toBe('sub');
+    expect(
+      wrapper.find('[data-testid="address-crumbs"]').text().replace(/\s+/g, '')
+    ).toBe('oss://demo/pre/sub/');
 
     await wrapper.find('[data-testid="crumb-bucket"]').trigger('click');
     expect(navSpy).toHaveBeenCalledWith('oss://demo/');

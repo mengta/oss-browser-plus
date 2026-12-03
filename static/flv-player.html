@@ -23,7 +23,12 @@
 
   <video id="myFlvPlayer" class="player" controls></video>
 
-  <script src="flv.js"></script>
+  <script>
+  (function () {
+    var match = /[?&]token=([^&]+)/.exec(location.search);
+    document.write('<script src="flv.js' + (match ? '?token=' + match[1] : '') + '"><\/script>');
+  })();
+  </script>
   <script>
   var flvPlayer;
   init();

@@ -10,7 +10,7 @@ export const useBootstrapStore = defineStore('bootstrap', {
     error: null,
   }),
   getters: {
-    appTitle: (state) => (state.snapshot && state.snapshot.appTitle) || 'OSS Browser',
+    appTitle: (state) => (state.snapshot && state.snapshot.appTitle) || 'OSS Browser Plus',
     locales: (state) => (state.snapshot && state.snapshot.locales) || {},
   },
   actions: {

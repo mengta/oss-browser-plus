@@ -28,9 +28,23 @@ const state = {
   retentionDays: RETENTION_DAYS,
 };
 
+function dataDir() {
+  if (process.platform === 'win32') {
+    const base = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+    return path.join(base, 'oss-browser-plus');
+  }
+  if (process.platform === 'darwin') {
+    return path.join(os.homedir(), 'Library', 'Application Support', 'oss-browser-plus');
+  }
+  return path.join(
+    process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'),
+    'oss-browser-plus'
+  );
+}
+
 function defaultDir() {
   try {
-    return path.join(os.homedir(), '.oss-browser', 'logs');
+    return path.join(dataDir(), 'logs');
   } catch (err) {
     return path.join(__dirname, '..', '..', 'logs');
   }

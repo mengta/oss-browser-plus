@@ -35,7 +35,7 @@ test('成功：返回 Credentials 且透传 RoleArn/DurationSeconds', async (t) 
   t.is(result.Credentials.SecurityToken, 'tok');
   t.is(seen.RoleArn, 'acs:ram::1:role/r');
   t.is(seen.DurationSeconds, 900);
-  t.is(seen.RoleSessionName, 'oss-browser');
+  t.is(seen.RoleSessionName, 'oss-browser-plus');
 });
 
 test('凭据无效：保留 InvalidAccessKeyId code（渲染层据此回登录）', async (t) => {

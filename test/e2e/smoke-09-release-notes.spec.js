@@ -11,7 +11,6 @@ const path = require('path');
 const { launchApp } = require('./helpers/launch.js');
 const SEL = require('./helpers/selectors.js');
 
-const PORTS = [7123, 7124, 7125, 7126];
 const ROOT = path.resolve(__dirname, '..', '..');
 
 let app,
@@ -27,26 +26,13 @@ test.afterEach(async () => {
 
 test('应用静态服务可达（dist/static 资源 HTTP 200 且非空）', async () => {
   await page.waitForSelector(SEL.navbarBrand, { timeout: 30000 });
-
-  let ok = false;
-  for (const port of PORTS) {
-    try {
-      // 端口轮询为串行依赖（后一端口尝试取决于前一失败），循环内 await 为正当用法
-      // eslint-disable-next-line no-await-in-loop
-      const res = await page.request.get(`http://127.0.0.1:${port}/flv.js`);
-      if (res.ok()) {
-        // eslint-disable-next-line no-await-in-loop
-        const body = await res.text();
-        if (body && body.length > 0) {
-          ok = true;
-          break;
-        }
-      }
-    } catch (e) {
-      // 端口未监听，继续尝试下一个
-    }
-  }
-  expect(ok).toBe(true);
+  // Tauri：静态服务走 /static/<path>?token=，经 system.getStaticUrl 签发
+  const signed = await page.evaluate(async () => window.ossBrowser.system.getStaticUrl('flv.js'));
+  expect(signed && signed.ok).toBe(true);
+  const res = await page.request.get(signed.data);
+  expect(res.ok()).toBe(true);
+  const body = await res.text();
+  expect(body && body.length > 0).toBe(true);
 });
 
 test('release-notes 数据源存在且非空（about 弹窗 markdown 载体）', async () => {

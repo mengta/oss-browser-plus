@@ -72,7 +72,7 @@ function assumeRole(ctx, roleArn, policyStr, seconds) {
         RoleArn: roleArn,
         Policy: policyStr,
         DurationSeconds: seconds || 3600,
-        RoleSessionName: 'oss-browser',
+        RoleSessionName: 'oss-browser-plus',
       },
       function (err, result) {
         if (err) {

@@ -183,7 +183,7 @@ export const i18nFixture = {
   'en-US': {
     label: 'English',
     content: {
-      'app.name': 'OSS Browser',
+      'app.name': 'OSS Browser Plus',
       'copy.successfully': 'Copied',
       'settings.subtitle.appearance': 'Appearance',
       'settings.theme': 'Color Theme',
@@ -211,7 +211,7 @@ export const i18nFixture = {
   'ja-JP': {
     label: '日本語',
     content: {
-      'app.name': 'OSS Browser',
+      'app.name': 'OSS Browser Plus',
       'copy.successfully': 'コピーしました',
       greet: 'こんにちは {name}',
       ok: 'OK',

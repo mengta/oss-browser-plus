@@ -3,7 +3,7 @@
 // 登录页左右分栏布局：品牌区/表单区语义、登录方式 tab 可访问切换、窄窗口折叠。
 // 无凭证依赖，可在本机/CI 直接运行。
 const { test, expect } = require('@playwright/test');
-const { launchApp } = require('./helpers/launch.js');
+const { launchApp } = require('./helpers/driver.js');
 const SEL = require('./helpers/selectors.js');
 
 let app;
@@ -58,6 +58,11 @@ test('窄窗口下品牌区折叠为顶部条，表单仍可用', async () => {
   // 登录方式会持久化在 gtab；先确保切回 AK 表单，避免受前序用例影响
   await page.locator(SEL.loginTabAk).click();
   await expect(page.locator(SEL.loginCredentialForm)).toBeVisible();
+
+  if (process.env.E2E_DRIVER === 'tauri') {
+    test.skip(true, 'Tauri 无法注入窗口最小尺寸（minWidth=1020），窄窗口折叠需手工验收');
+    return;
+  }
 
   await app.evaluate(({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows()[0];

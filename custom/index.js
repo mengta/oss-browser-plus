@@ -2,15 +2,15 @@ const path = require("path");
 
 module.exports = {
   //窗体title
-  title: "OSS Browser",
+  title: "OSS Browser Plus",
 
   //app id，打包名称前缀
-  appId: "oss-browser",
+  appId: "oss-browser-plus",
 
   //app名称，需要提供各个语言版本
   appName: {
-    "zh-CN": "OSS浏览器",
-    "en-US": "OSS Browser",
+    "zh-CN": "OSS Browser Plus",
+    "en-US": "OSS Browser Plus",
   },
 
   //logo png 格式, 主要用于mac和linux系统

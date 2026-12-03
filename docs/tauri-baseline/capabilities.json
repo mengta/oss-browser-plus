@@ -1,0 +1,1488 @@
+{
+  "generatedFrom": "app/preload/api-manifest.js",
+  "manifestVersion": "2026-11-24",
+  "totals": {
+    "domains": 11,
+    "methods": 125,
+    "exposed": 120,
+    "sync": 14,
+    "events": 4
+  },
+  "domains": [
+    {
+      "name": "bootstrap",
+      "note": "",
+      "methods": [
+        {
+          "name": "get",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局只读，仅首屏消费，不允许页面传入或覆盖",
+          "purpose": "首屏读取应用标识、版本、定制信息、文案包、配置目录、静态服务端口与平台标识",
+          "params": "无。数据由 preload 在注册时一次性组装，页面不可写入",
+          "result": "成功 { ok:true, data:{appId,appVersion,appTitle,logo,aboutHtml,configPath,releaseNotesUrl,upgradeUrl,locales,platform,isDev} }；字段缺失回退默认值，不抛错"
+        }
+      ]
+    },
+    {
+      "name": "system",
+      "note": "",
+      "methods": [
+        {
+          "name": "getStaticServerPort",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:get-static-server-port",
+          "scope": "全局可用，只读",
+          "purpose": "flv 预览与本地静态资源 URL 拼接",
+          "params": "无。端口由主进程分配（7123-7126）",
+          "result": "成功 { ok:true, data:number }；端口未就绪返回 UNAVAILABLE"
+        },
+        {
+          "name": "openDevTools",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:open-dev-tools",
+          "scope": "全局可用",
+          "purpose": "设置页与应用菜单中的调试入口",
+          "params": "无",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "refreshPage",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:refresh-page",
+          "scope": "全局可用",
+          "purpose": "设置变更后重载界面",
+          "params": "无",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "installAndRestart",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:install-restart",
+          "scope": "仅在升级流程中由升级界面调用",
+          "purpose": "升级包就绪后替换并重启应用",
+          "params": "version:string，须匹配 ^\\d+\\.\\d+\\.\\d+ 且来自升级清单",
+          "result": "成功 { ok:true }（进程将重启）；参数非法 INVALID_ARG；写入失败 IO"
+        },
+        {
+          "name": "showOpenDialog",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 60000,
+          "channel": "dialog:show-open-dialog",
+          "scope": "全局可用，仅用户主动触发",
+          "purpose": "上传选择文件、导入配置、下载保存目录",
+          "params": "{ properties:(\"openFile\"|\"openDirectory\"|\"multiSelections\")[], filters?, defaultPath? }，路径只能由系统对话框返回",
+          "result": "成功 { ok:true, data:{canceled,filePaths} }；取消以 data.canceled 表达，不返回错误"
+        },
+        {
+          "name": "openExternal",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，仅限链接打开",
+          "purpose": "打开帮助文档、发布说明与自定义链接",
+          "params": "url:string，仅允许 https: 或 http:",
+          "result": "成功 { ok:true }；非 http(s) 返回 INVALID_ARG"
+        },
+        {
+          "name": "showItemInFolder",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，仅定位不读取内容",
+          "purpose": "定位已下载文件或配置目录",
+          "params": "path:string，须为绝对路径且来自用户选择或系统返回",
+          "result": "成功 { ok:true }；非法路径 INVALID_ARG"
+        },
+        {
+          "name": "clipboardReadText",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "clipboard:read-text",
+          "scope": "全局可用，仅文本",
+          "purpose": "导入配置粘贴",
+          "params": "无",
+          "result": "成功 { ok:true, data:string }；失败 INTERNAL"
+        },
+        {
+          "name": "clipboardWriteText",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "clipboard:write-text",
+          "scope": "全局可用，仅文本",
+          "purpose": "复制错误详情、授权码、任务路径",
+          "params": "text:string",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "readReleaseNotes",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，只读发布目录",
+          "purpose": "关于页与更新提示展示版本变更",
+          "params": "version:string；lang:\"zh-CN\"|\"en-US\"|\"ja-JP\"",
+          "result": "成功 { ok:true, data:{found,markdown} }；文件不存在返回 found:false；读取失败 IO"
+        },
+        {
+          "name": "reportError",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:renderer-error",
+          "scope": "全局可用，仅错误上报",
+          "purpose": "渲染层异常经主进程限流 + 脱敏写入日志（send，不阻塞）",
+          "params": "{ kind:string, message:string, stack?:string, url?:string }",
+          "result": "成功 true（不等待返回）"
+        },
+        {
+          "name": "detectInternalEndpoint",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅在账号设置场景可用",
+          "purpose": "内网加速地址可用性判定（现状保留能力未启用）",
+          "params": "{ eptpl:string }，模板来自当前账号配置",
+          "result": "成功 { ok:true, data:{internalSupported:boolean} }；超时视为 false"
+        },
+        {
+          "name": "pathDirname",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "全局可用，纯计算",
+          "purpose": "本地路径父目录计算（替代渲染层 require(\"path\")）",
+          "params": "path:string",
+          "result": "返回目录字符串（平台语义与 node:path 一致）"
+        },
+        {
+          "name": "pathJoin",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "全局可用，纯计算",
+          "purpose": "多段路径拼接（平台语义）",
+          "params": "parts:string[]",
+          "result": "返回拼接后的路径字符串"
+        },
+        {
+          "name": "pathBasename",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "全局可用，纯计算",
+          "purpose": "路径末段提取",
+          "params": "path:string",
+          "result": "返回文件名/末段字符串"
+        },
+        {
+          "name": "pathRelative",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "全局可用，纯计算",
+          "purpose": "相对路径计算（下载目录保持层级）",
+          "params": "from:string, to:string",
+          "result": "返回相对路径字符串"
+        },
+        {
+          "name": "getPathForFile",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "仅文件页拖拽上传",
+          "purpose": "Electron 32+ 移除 File.path 后的官方替代（webUtils.getPathForFile），供拖拽上传",
+          "params": "file:File（DragEvent.dataTransfer.files 项）",
+          "result": "返回绝对路径字符串；不可解析返回空串"
+        },
+        {
+          "name": "minimizeWindow",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "window:minimize",
+          "scope": "全局可用",
+          "purpose": "无边框自绘标题栏的最小化按钮",
+          "params": "无",
+          "result": "成功 { ok:true, data:true }；窗口不可用时为 no-op"
+        },
+        {
+          "name": "toggleMaximizeWindow",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "window:toggle-maximize",
+          "scope": "全局可用",
+          "purpose": "无边框自绘标题栏的最大化/还原按钮与标题栏空白区双击",
+          "params": "无",
+          "result": "成功 { ok:true, data:boolean }（切换后是否处于最大化）"
+        },
+        {
+          "name": "closeWindow",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "window:close",
+          "scope": "全局可用",
+          "purpose": "无边框自绘标题栏的关闭按钮",
+          "params": "无",
+          "result": "成功 { ok:true, data:true }；窗口不可用时为 no-op"
+        },
+        {
+          "name": "isWindowMaximized",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "window:is-maximized",
+          "scope": "全局可用，只读",
+          "purpose": "标题栏最大化/还原图标初始化",
+          "params": "无",
+          "result": "成功 { ok:true, data:boolean }"
+        },
+        {
+          "name": "subscribeWindowState",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，仅标题栏",
+          "purpose": "最大化状态变化（系统按钮/吸附/标题栏双击）时刷新图标",
+          "params": "callback:(maximized:boolean)=>void",
+          "result": "成功返回 subscriptionId:string；组件卸载必须调用 unsubscribeWindowState(subscriptionId)"
+        },
+        {
+          "name": "unsubscribeWindowState",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，仅标题栏",
+          "purpose": "标题栏组件卸载时释放事件监听",
+          "params": "subscriptionId:string（由 subscribeWindowState 返回）",
+          "result": "成功 { ok:true, data:true }；未知 id 亦返回 true"
+        },
+        {
+          "name": "subscribeDragDrop",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "仅文件页拖拽上传",
+          "purpose": "Tauri 壳接收系统级 drag-drop 事件并投递绝对路径数组；Electron 下由 getPathForFile 提供路径",
+          "params": "callback:(paths:string[])=>void（同步返回 subscriptionId）",
+          "result": "成功返回 subscriptionId:string；组件卸载必须取消订阅"
+        },
+        {
+          "name": "subscribeMigration",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "仅首启迁移提示",
+          "purpose": "首启旧数据迁移进度提示（阶段/当前项/完成数/总数）",
+          "params": "callback:({phase,item,done,total,message})=>void（同步返回 subscriptionId）",
+          "result": "成功返回 subscriptionId:string；迁移结束即注销"
+        }
+      ]
+    },
+    {
+      "name": "credentials",
+      "note": "",
+      "methods": [
+        {
+          "name": "isAvailable",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": "credentials:is-available",
+          "scope": "全局可用，只读判定",
+          "purpose": "判定操作系统凭证服务是否可用以决定 v2 或 v2d 降级",
+          "params": "无",
+          "result": "成功 { ok:true, data:boolean }；内部异常一律返回 false，不抛错"
+        },
+        {
+          "name": "isAvailableAsync",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "credentials:is-available-async",
+          "scope": "全局可用，只读判定",
+          "purpose": "启动预热异步探测，避免首屏同步 IPC 阻塞",
+          "params": "无",
+          "result": "成功 { ok:true, data:boolean }；内部异常返回 false"
+        },
+        {
+          "name": "protect",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": "credentials:protect",
+          "scope": "全局可用，仅凭证写入路径",
+          "purpose": "v2 密文写入前的系统级封装",
+          "params": "plainB64:string（UTF-8 明文的 base64）",
+          "result": "成功 { ok:true, data:string|null }；不可用 UNAVAILABLE；异常 INTERNAL；null 语义与现值一致"
+        },
+        {
+          "name": "release",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": "credentials:release",
+          "scope": "全局可用，仅凭证读取路径",
+          "purpose": "v2 密文读取时的系统级解封",
+          "params": "protectedB64:string",
+          "result": "成功 { ok:true, data:string|null }；不可用 UNAVAILABLE；异常 INTERNAL"
+        },
+        {
+          "name": "aesGcmEncrypt",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，仅凭证与 SMTP 密文路径",
+          "purpose": "v2 密文的对称加密（算法固定，不可传算法名）",
+          "params": "keyB64:string, plainB64:string",
+          "result": "成功 { ok:true, data:string }；失败 INTERNAL"
+        },
+        {
+          "name": "aesGcmDecrypt",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，仅凭证与 SMTP 密文路径",
+          "purpose": "v2 密文的对称解密（算法固定，不可传算法名）",
+          "params": "keyB64:string, cipherB64:string",
+          "result": "成功 { ok:true, data:string }；解密失败 INTERNAL（由渲染层判定为损坏）"
+        },
+        {
+          "name": "legacyCipher",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅在 v1 兼容读写路径可用",
+          "purpose": "旧格式密文写入兼容",
+          "params": "明文与密钥，签名与既有 Cipher 服务一致",
+          "result": "成功 { ok:true, data:string }；失败 INTERNAL"
+        },
+        {
+          "name": "legacyDecipher",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅在 v1 兼容读取路径可用",
+          "purpose": "旧格式密文读取兼容",
+          "params": "密文与可选密钥，签名与既有 Cipher 服务一致",
+          "result": "成功 { ok:true, data:string }；失败 INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "digest",
+      "note": "",
+      "methods": [
+        {
+          "name": "sha256Hex",
+          "exposed": true,
+          "sync": true,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "全局可用，纯计算",
+          "purpose": "进度文件名脱敏与密文完整性校验",
+          "params": "text:string",
+          "result": "成功 { ok:true, data:string }；失败 INTERNAL"
+        }
+      ]
+    },
+    {
+      "name": "storage",
+      "note": "",
+      "methods": [
+        {
+          "name": "readProgress",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅传输任务恢复场景，根目录固定 ~/.oss-browser",
+          "purpose": "恢复未完成上传/下载任务",
+          "params": "name:string，仅 basename，含路径分隔符返回 INVALID_ARG",
+          "result": "成功 { ok:true, data:{exists,content} }；非法参数 INVALID_ARG；读取失败 IO"
+        },
+        {
+          "name": "writeProgress",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅传输任务场景",
+          "purpose": "保存上传/下载任务进度（1000ms 防抖后调用）",
+          "params": "name:string(basename), content:string",
+          "result": "成功 { ok:true }；非法参数 INVALID_ARG；写入失败 IO"
+        },
+        {
+          "name": "listProgress",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅传输任务恢复场景",
+          "purpose": "探测旧命名进度文件并迁移",
+          "params": "prefix:'upprog_'|'downprog_'",
+          "result": "成功 { ok:true, data:string[] }；失败 IO"
+        },
+        {
+          "name": "renameProgress",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅传输任务迁移场景",
+          "purpose": "旧命名向脱敏命名迁移",
+          "params": "from:string, to:string（均为 basename）",
+          "result": "成功 { ok:true }；失败 IO 且保留旧文件"
+        },
+        {
+          "name": "readFavorites",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅收藏功能",
+          "purpose": "加载收藏列表",
+          "params": "username:string（账号标识，来自当前登录，禁止含路径分隔符）",
+          "result": "成功 { ok:true, data:string }；文件不存在返回空内容；失败 IO"
+        },
+        {
+          "name": "writeFavorites",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅收藏功能",
+          "purpose": "保存收藏列表",
+          "params": "username:string, content:string（JSON 字符串）",
+          "result": "成功 { ok:true }；失败 IO"
+        }
+      ]
+    },
+    {
+      "name": "oss",
+      "note": "所有方法首参为 auth:{accessKeyId,accessKeySecret,securityToken?,region?,endpoint?,cname?}（渲染层薄代理统一注入，preload 不读 localStorage）",
+      "methods": [
+        {
+          "name": "createFolder",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页操作",
+          "purpose": "在 Bucket 当前前缀下新建目录占位对象",
+          "params": "{ bucket, key }，key 须由当前浏览前缀拼接，页面不可传任意 Bucket",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR 含 code/requestId"
+        },
+        {
+          "name": "createBucket",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页 Bucket 管理",
+          "purpose": "新建 Bucket",
+          "params": "{ name, region, acl? }，name 须符合 OSS 命名规则",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "restoreFile",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "归档存储对象恢复可读",
+          "params": "{ bucket, key, days }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "loadStorageStatus",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页 Bucket 信息",
+          "purpose": "展示 Bucket 存储用量与类型",
+          "params": "{ bucket }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "getMeta",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "文件详情与 HTTP 头编辑",
+          "params": "{ bucket, key }",
+          "result": "成功 { ok:true, data:object }（仅元数据字段）；失败 OSS_ERROR"
+        },
+        {
+          "name": "getFileInfo",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "与读取元数据同源，供文件详情使用",
+          "params": "{ bucket, key }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "setMeta",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象编辑",
+          "purpose": "修改对象 HTTP 头",
+          "params": "{ bucket, key, headers }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "setMeta2",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象编辑",
+          "purpose": "兼容既有调用签名的元数据写入",
+          "params": "{ bucket, key, headers }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "checkFileExists",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页单文件登录与重名判定",
+          "purpose": "单文件 ossPath 登录与上传/复制前重名判定",
+          "params": "(region, bucket, key)",
+          "result": "成功 { ok:true, data:{ status, meta, headers, res:{ headers } } }（纯对象，可跨 IPC）；失败 OSS_ERROR"
+        },
+        {
+          "name": "checkFolderExists",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页目录操作",
+          "purpose": "目录创建与移动前判定",
+          "params": "{ bucket, prefix }",
+          "result": "成功 { ok:true, data:boolean }；失败 OSS_ERROR"
+        },
+        {
+          "name": "listAllBuckets",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页 Bucket 列表",
+          "purpose": "Bucket 列表加载",
+          "params": "无（region 取自当前账号配置）",
+          "result": "成功 { ok:true, data:array }（精简 DTO）；失败 OSS_ERROR"
+        },
+        {
+          "name": "listAllFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页搜索场景",
+          "purpose": "递归搜索与全量导出",
+          "params": "{ bucket, prefix, maxKeys? }",
+          "result": "成功 { ok:true, data:array }（精简 DTO）；失败 OSS_ERROR"
+        },
+        {
+          "name": "listFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页列表",
+          "purpose": "文件列表分页加载",
+          "params": "{ bucket, prefix, marker?, delimiter? }",
+          "result": "成功 { ok:true, data:array }（精简 DTO）；失败 OSS_ERROR"
+        },
+        {
+          "name": "getContent",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页预览",
+          "purpose": "文本预览与编辑",
+          "params": "{ bucket, key }，大小上限沿用既有阈值",
+          "result": "成功 { ok:true, data:string }；失败 OSS_ERROR"
+        },
+        {
+          "name": "saveContent",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页编辑",
+          "purpose": "文本编辑保存",
+          "params": "{ bucket, key, content }",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "probeUrl",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:probe-url",
+          "scope": "全局可用，仅地址探测",
+          "purpose": "获取地址弹窗的可用性探测（渲染层 CSP 收紧后由主进程代发）",
+          "params": "target:string；opts?:{ timeoutMs?:number }",
+          "result": "成功 { ok:true, data:{ status, ok, body } }；超时 TIMEOUT；非法 URL INVALID_ARG"
+        },
+        {
+          "name": "getImageBase64Url",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页预览",
+          "purpose": "图片预览",
+          "params": "{ bucket, key }，大小上限沿用既有阈值",
+          "result": "成功 { ok:true, data:string }；失败 OSS_ERROR"
+        },
+        {
+          "name": "loadObjectSymlinkMeta",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象属性",
+          "purpose": "符号链接对象展示",
+          "params": "{ bucket, key }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "putObjectSymlinkMeta",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象属性编辑",
+          "purpose": "符号链接对象创建",
+          "params": "{ bucket, key, meta }",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "moveFile",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "对象复制后删除原对象",
+          "params": "{ bucket, sourceKey, targetKey }",
+          "result": "成功 { ok:true }；失败 OSS_ERROR（复制失败不删除源）"
+        },
+        {
+          "name": "copyFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "批量复制到目标前缀",
+          "params": "{ region, items, target, progFn, removeAfterCopy, renameKey }（progFn 由 preload 转 progressId，经 oss:progress 推送）",
+          "result": "成功 { ok:true, data:object }（含成功/失败明细）；失败 OSS_ERROR"
+        },
+        {
+          "name": "stopCopyFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页批量操作进行中",
+          "purpose": "中断进行中的批量复制",
+          "params": "无（针对当前复制任务）",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "deleteFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "删除选中对象",
+          "params": "{ region, bucket, items, progCb }（progCb 由 preload 转 progressId，经 oss:progress 推送；无超时）",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR（失败明细为 [{item,error}] 数组）"
+        },
+        {
+          "name": "deleteMultiFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "超过单次上限时分片删除",
+          "params": "{ bucket, keys }",
+          "result": "成功 { ok:true, data:object }；失败 OSS_ERROR"
+        },
+        {
+          "name": "deleteFolder",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页目录操作",
+          "purpose": "删除目录及其全部对象",
+          "params": "{ bucket, prefix }",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "stopDeleteFiles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页批量操作进行中",
+          "purpose": "中断进行中的批量删除",
+          "params": "无",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "listAllUploads",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页维护操作",
+          "purpose": "清理残留分片上传",
+          "params": "{ bucket }",
+          "result": "成功 { ok:true, data:array }；失败 OSS_ERROR"
+        },
+        {
+          "name": "abortAllUploads",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页维护操作",
+          "purpose": "清理残留分片上传",
+          "params": "{ bucket }",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "deleteBucket",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页 Bucket 管理",
+          "purpose": "删除空 Bucket",
+          "params": "{ bucket }，Bucket 须为空",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "listAllCustomDomains",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页域名选择",
+          "purpose": "域名选择与对象 URL 生成",
+          "params": "{ bucket }",
+          "result": "成功 { ok:true, data:array }；失败 OSS_ERROR"
+        },
+        {
+          "name": "listUsableAccelarateDomains",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页域名选择",
+          "purpose": "传输加速域名选择",
+          "params": "{ bucket }",
+          "result": "成功 { ok:true, data:array }；失败 OSS_ERROR"
+        },
+        {
+          "name": "getBucketACL",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页权限管理",
+          "purpose": "Bucket 授权查看",
+          "params": "{ bucket }",
+          "result": "成功 { ok:true, data:string }；失败 OSS_ERROR"
+        },
+        {
+          "name": "updateBucketACL",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅在授权弹窗中可用",
+          "purpose": "Bucket 授权修改",
+          "params": "{ bucket, acl }，acl 取值限定 private|public-read|public-read-write",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "getACL",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页权限管理",
+          "purpose": "对象授权查看",
+          "params": "{ bucket, key }",
+          "result": "成功 { ok:true, data:string }；失败 OSS_ERROR"
+        },
+        {
+          "name": "updateACL",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅在授权弹窗中可用",
+          "purpose": "对象授权修改",
+          "params": "{ bucket, key, acl }，acl 取值限定 private|public-read|public-read-write",
+          "result": "成功 { ok:true }；失败 OSS_ERROR"
+        },
+        {
+          "name": "getClient",
+          "exposed": false,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅 preload 内部（transfer 能力复用）",
+          "purpose": "内部传输链路复用 SDK 客户端",
+          "params": "{ bucket, region }",
+          "result": "内部使用，不返回给渲染世界"
+        },
+        {
+          "name": "parseOSSPath",
+          "exposed": false,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "不暴露（渲染层纯函数）",
+          "purpose": "纯字符串解析 oss://bucket/key，供渲染层复用",
+          "params": "path:string",
+          "result": "纯计算，迁移后保留在渲染层，不经白名单"
+        },
+        {
+          "name": "getOssEndpoint",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页域名生成",
+          "purpose": "按 region 生成访问端点",
+          "params": "{ region }",
+          "result": "成功 { ok:true, data:string }；失败 INVALID_ARG"
+        },
+        {
+          "name": "parseRestoreInfo",
+          "exposed": false,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "不暴露（渲染层纯函数）",
+          "purpose": "解析解冻状态响应头",
+          "params": "header:string",
+          "result": "纯计算，迁移后保留在渲染层，不经白名单"
+        },
+        {
+          "name": "signatureUrl",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "对象外链与预览签名",
+          "params": "{ bucket, key, expires }，过期秒数限定正数",
+          "result": "成功 { ok:true, data:string }；失败 OSS_ERROR"
+        },
+        {
+          "name": "getClient2",
+          "exposed": false,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅 preload 内部",
+          "purpose": "内部按自定义域名构建客户端",
+          "params": "{ bucket, region, domain }",
+          "result": "内部使用，不返回给渲染世界"
+        },
+        {
+          "name": "getClient3",
+          "exposed": false,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅 preload 内部",
+          "purpose": "内部按加速域名构建客户端",
+          "params": "{ bucket, region, domain }",
+          "result": "内部使用，不返回给渲染世界"
+        },
+        {
+          "name": "signatureUrl2",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅文件页对象操作",
+          "purpose": "自定义域名下的对象外链",
+          "params": "{ bucket, key, expires, domain }",
+          "result": "成功 { ok:true, data:string }；失败 OSS_ERROR"
+        }
+      ]
+    },
+    {
+      "name": "sts",
+      "note": "",
+      "methods": [
+        {
+          "name": "assumeRole",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅登录页调用",
+          "purpose": "子账号临时凭证登录",
+          "params": "auth:{accessKeyId,accessKeySecret,securityToken?,endpoint?}, roleArn:string, policy?:JSON 字符串, seconds?:900-3600",
+          "result": "成功 { ok:true, data:{credentials} }（字段与现状一致）；失败 STS_ERROR 含 code/requestId"
+        }
+      ]
+    },
+    {
+      "name": "ram",
+      "note": "所有方法首参为 auth:{accessKeyId,accessKeySecret,securityToken?,endpoint?}（渲染层薄代理统一注入，preload 不读 localStorage）",
+      "methods": [
+        {
+          "name": "listUsers",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "子账号 AK 管理列表",
+          "params": "无（账号取自当前登录）",
+          "result": "成功 { ok:true, data:array }；失败 RAM_ERROR 含 code/requestId"
+        },
+        {
+          "name": "listGroups",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "用户组策略查看",
+          "params": "无",
+          "result": "成功 { ok:true, data:array }；失败 RAM_ERROR"
+        },
+        {
+          "name": "listRoles",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "角色策略查看",
+          "params": "无",
+          "result": "成功 { ok:true, data:array }；失败 RAM_ERROR"
+        },
+        {
+          "name": "createPolicy",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "为用户授予最小权限策略",
+          "params": "{ policyName, policyDocument }",
+          "result": "成功 { ok:true, data:object }；失败 RAM_ERROR"
+        },
+        {
+          "name": "getPolicy",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "策略内容展示",
+          "params": "{ policyName, policyType? }",
+          "result": "成功 { ok:true, data:object }；失败 RAM_ERROR"
+        },
+        {
+          "name": "attachPolicyToRole",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "角色授权",
+          "params": "{ roleName, policyName, policyType? }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "attachPolicyToGroup",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "用户组授权",
+          "params": "{ groupName, policyName, policyType? }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "attachPolicyToUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "用户授权",
+          "params": "{ userName, policyName, policyType? }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "detachPolicyFromUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "用户授权回收",
+          "params": "{ userName, policyName, policyType? }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "listPoliciesForUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "用户授权现状展示",
+          "params": "{ userName }",
+          "result": "成功 { ok:true, data:array }；失败 RAM_ERROR"
+        },
+        {
+          "name": "getUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "用户信息展示",
+          "params": "{ userName }",
+          "result": "成功 { ok:true, data:object }；失败 RAM_ERROR"
+        },
+        {
+          "name": "createUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "新建子账号",
+          "params": "{ userName, displayName? }",
+          "result": "成功 { ok:true, data:object }；失败 RAM_ERROR"
+        },
+        {
+          "name": "updateUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "修改子账号信息",
+          "params": "{ userName, newUserName?, displayName? }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "deleteUser",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "删除子账号",
+          "params": "{ userName }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "createAccessKey",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "为子账号生成 AK",
+          "params": "{ userName }",
+          "result": "成功 { ok:true, data:{accessKeyId,accessKeySecret} }；失败 RAM_ERROR"
+        },
+        {
+          "name": "updateAccessKey",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "启停子账号 AK",
+          "params": "{ userName, accessKeyId, status:\"Active\"|\"Inactive\" }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "deleteAccessKey",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "删除子账号 AK",
+          "params": "{ userName, accessKeyId }",
+          "result": "成功 { ok:true }；失败 RAM_ERROR"
+        },
+        {
+          "name": "listAccessKeys",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅子账号 AK 弹窗",
+          "purpose": "子账号 AK 列表展示",
+          "params": "{ userName }",
+          "result": "成功 { ok:true, data:array }；失败 RAM_ERROR"
+        }
+      ]
+    },
+    {
+      "name": "mail",
+      "note": "",
+      "methods": [
+        {
+          "name": "sendTest",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 20000,
+          "channel": "mail:sendTest",
+          "scope": "仅设置页 SMTP 测试",
+          "purpose": "SMTP 配置连通性验证",
+          "params": "smtp:{host,port,secure,user,pass,from?}, to:string（配置来自设置页表单，主进程发信）",
+          "result": "成功 { ok:true }；失败 SMTP_ERROR/TIMEOUT（错误消息体不含密码）"
+        },
+        {
+          "name": "send",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 20000,
+          "channel": "mail:send",
+          "scope": "仅分享/授权邮件场景",
+          "purpose": "授权码/地址分享等业务邮件发送",
+          "params": "smtp:{host,port,secure,user,pass,from?}, info:{to,subject,html?|content?}",
+          "result": "成功 { ok:true }；失败 SMTP_ERROR/TIMEOUT（错误消息体不含密码）"
+        },
+        {
+          "name": "validateConfig",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅设置页 SMTP 表单",
+          "purpose": "保存前字段合法性校验",
+          "params": "{ host, port, secure, user, pass }",
+          "result": "成功 { ok:true, data:{valid,message?} }；不发起网络请求"
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "note": "任务态由主进程持有（O-10 同源）；进度事件经 transfer:progress 推送，subscribe 返回 unsubscribe",
+      "methods": [
+        {
+          "name": "createUpload",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅文件页上传",
+          "purpose": "文件/目录上传入队",
+          "params": "{ bucket, key, filePath, options }，本地路径须来自用户选择",
+          "result": "成功 { ok:true, data:{taskId} }；失败 INVALID_ARG|IO"
+        },
+        {
+          "name": "pause",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "暂停上传或下载",
+          "params": "{ taskId }",
+          "result": "成功 { ok:true }；任务不存在 NOT_FOUND"
+        },
+        {
+          "name": "resume",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "恢复已暂停任务",
+          "params": "{ taskId }",
+          "result": "成功 { ok:true }；进度文件损坏时按新任务处理"
+        },
+        {
+          "name": "cancel",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "取消上传或下载并清理临时状态",
+          "params": "{ taskId }",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "clear",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "移除已完成/已取消任务",
+          "params": "{ taskId }",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "createDownload",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅文件页下载",
+          "purpose": "对象下载入队",
+          "params": "{ bucket, key, savePath?, options }，保存路径须来自系统对话框",
+          "result": "成功 { ok:true, data:{taskId} }；失败 INVALID_ARG|IO"
+        },
+        {
+          "name": "getTasks",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "传输中心列表展示",
+          "params": "无",
+          "result": "成功 { ok:true, data:array }（任务快照）；失败 INTERNAL"
+        },
+        {
+          "name": "subscribe",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": false,
+          "scope": "仅传输中心与文件页",
+          "purpose": "实时刷新任务进度",
+          "params": "callback:({taskId,type,percent,speed,status}) => void（同步返回 subscriptionId）",
+          "result": "成功返回 subscriptionId:string；组件卸载必须调用 unsubscribe(subscriptionId)"
+        },
+        {
+          "name": "unsubscribe",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": false,
+          "scope": "仅传输中心与文件页",
+          "purpose": "释放进度事件监听",
+          "params": "subscriptionId:string（由 subscribe 返回）",
+          "result": "成功 { ok:true }；未知 id 视为已取消返回 ok"
+        },
+        {
+          "name": "retry",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "失败任务重新入队",
+          "params": "{ taskId }",
+          "result": "成功 { ok:true }；失败 NOT_FOUND"
+        },
+        {
+          "name": "clearFailed",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "批量移除失败任务记录",
+          "params": "无",
+          "result": "成功 { ok:true }；失败 INTERNAL"
+        },
+        {
+          "name": "errorDetail",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅传输中心",
+          "purpose": "展示错误码与 requestId 并支持复制",
+          "params": "{ taskId }",
+          "result": "成功 { ok:true, data:{ecCode,requestId,message} }；失败 NOT_FOUND"
+        },
+        {
+          "name": "scanFolder",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅文件页上传入口",
+          "purpose": "文件夹上传的目录递归（Vue3-B3-06 O-14，渲染层无 fs 后由主进程承载）",
+          "params": "{ localPath }（目录或单文件路径）",
+          "result": "成功 { ok:true, data:[{path,name,size,relative,isDir}] }（relative 相对根，Windows \\\\ → /；目录项 relative 以 / 结尾）；失败 ENOENT|INVALID_ARG"
+        },
+        {
+          "name": "ensureDirs",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 0,
+          "channel": null,
+          "scope": "仅文件页下载入口",
+          "purpose": "目录下载的本地 mkdir -p（Vue3-B3-07，渲染层无 fs 后由主进程承载）",
+          "params": "{ paths:string[] }（本地绝对路径数组）",
+          "result": "成功 { ok:true, data:created[] }（单个目录失败不阻断，未创建项不出现在返回）；失败 INVALID_ARG"
+        }
+      ]
+    },
+    {
+      "name": "upgrade",
+      "note": "check/download/install 经主进程通道（Vue3-B3 前置已落地主进程实现 node/capabilities/upgrade.js）；状态事件经 upgrade:state 推送，subscribe 返回 subscriptionId",
+      "methods": [
+        {
+          "name": "check",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅关于页与启动检查",
+          "purpose": "拉取升级清单并比较版本",
+          "params": "无（清单地址主进程自读，与 bootstrap.upgradeUrl 同源）",
+          "result": "成功 { ok:true, data:{hasNew,version,currentVersion,packageUrl,packageUrls,files} }；清单不可达返回 NETWORK"
+        },
+        {
+          "name": "download",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅升级流程",
+          "purpose": "下载并校验升级包（crc64/md5 校验 + rename 落位）",
+          "params": "{ version, url, fileName? }，url 须来自升级清单；fileName 默认 app.asar；落位 RESOURCES/<version>-<fileName>",
+          "result": "成功 { ok:true, data:{path,finished} }；失败 NETWORK|CHECKSUM|INVALID_ARG"
+        },
+        {
+          "name": "install",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": null,
+          "scope": "仅升级流程",
+          "purpose": "安装已下载升级包并重启",
+          "params": "{ version }",
+          "result": "成功 { ok:true }（进程将重启）；失败 IO"
+        },
+        {
+          "name": "subscribe",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "仅关于页",
+          "purpose": "升级状态变化实时反馈",
+          "params": "callback:({state,info}) => void，state 限定 idle|checking|downloading|ready（同步返回 subscriptionId）",
+          "result": "成功返回 subscriptionId:string；组件卸载必须调用 unsubscribe(subscriptionId)"
+        },
+        {
+          "name": "unsubscribe",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": false,
+          "scope": "仅关于页",
+          "purpose": "释放升级状态监听",
+          "params": "subscriptionId:string（由 subscribe 返回）",
+          "result": "成功 { ok:true }；未知 id 视为已取消返回 ok"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "oss:progress",
+      "domain": "oss",
+      "subscribe": null,
+      "unsubscribe": null,
+      "payload": "{progressId,progress:{current,total,errorCount}}",
+      "note": "Vue3-B3-09：deleteFiles/copyFiles 专用一次性进度流，由 preload 生成 progressId 并按 id 过滤；调用返回即解绑，禁止长期持有"
+    },
+    {
+      "name": "transfer:progress",
+      "domain": "transfer",
+      "subscribe": "subscribe",
+      "unsubscribe": "unsubscribe",
+      "payload": "{taskId,type,percent,speed,status}",
+      "note": "渲染层订阅后必须在组件卸载时取消，禁止跨页面长期持有"
+    },
+    {
+      "name": "upgrade:state",
+      "domain": "upgrade",
+      "subscribe": "subscribe",
+      "unsubscribe": "unsubscribe",
+      "payload": "{state:'idle'|'checking'|'downloading'|'ready',info}",
+      "note": "仅关于页订阅"
+    },
+    {
+      "name": "migration:state",
+      "domain": "system",
+      "subscribe": null,
+      "unsubscribe": null,
+      "payload": "{phase,item,done,total,message}",
+      "note": "首启本地数据迁移进度；迁移完成后不再推送（Tauri 侧由 migrator 发出）"
+    }
+  ]
+}

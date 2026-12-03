@@ -1,5 +1,13 @@
 {
   "note": "P0 中间态豁免基线（T-V3-P0-06）。P0-14~P0-19 已清空除传输层外的全部渲染层 Node 直连；剩余 3 处 require 为 upload/download manager 的 ossstore 与 auto-upgrade 的 ossstore util（传输/升级主进程化收口后归零）。",
+  "capabilities": {
+    "note": "RT B0-009：继承 Electron 基线 11 域 / 123 方法 / 118 暴露 / 14 同步 / 3 事件，新增 system.subscribeDragDrop、system.subscribeMigration 与 migration:state 事件 → 11 域 / 125 方法 / 120 暴露 / 14 同步 / 4 事件（Tauri 目标 120 命令）。基数以 tools/export-capabilities.mjs 产物为唯一口径。",
+    "domains": 11,
+    "methods": 125,
+    "exposed": 120,
+    "sync": 14,
+    "events": 4
+  },
   "renderer": {
     "app/components/directives/toast-list.js": {
       "require": 0,

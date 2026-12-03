@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"RT B0-002：core + dialog/clipboard-manager/opener + 事件(监听/取消/发送)权限；禁止 fs/http/shell。","local":true,"windows":["main"],"permissions":["core:default","dialog:default","clipboard-manager:default","opener:default","core:event:default","core:event:allow-listen","core:event:allow-unlisten","core:event:allow-emit"]}}

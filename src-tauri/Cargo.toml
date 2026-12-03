@@ -1,0 +1,68 @@
+[workspace]
+resolver = "2"
+members = [
+  "app",
+  "crates/core",
+  "crates/bridge",
+  "crates/oss",
+  "crates/ram-sts",
+  "crates/credential",
+  "crates/transfer",
+  "crates/storage",
+  "crates/upgrade",
+  "crates/mail",
+  "crates/media-server",
+  "crates/logging",
+  "crates/migrator",
+  "crates/updater-helper",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.86"
+license = "MIT"
+
+
+[workspace.dependencies]
+osb-core = { path = "crates/core" }
+bridge = { path = "crates/bridge" }
+logging = { path = "crates/logging" }
+media-server = { path = "crates/media-server" }
+oss = { path = "crates/oss" }
+credential = { path = "crates/credential" }
+storage = { path = "crates/storage" }
+migrator = { path = "crates/migrator" }
+ram-sts = { path = "crates/ram-sts" }
+transfer = { path = "crates/transfer" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "fs"] }
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+hmac = "0.12"
+sha1 = "0.10"
+md-5 = "0.10"
+aes = "0.8"
+aes-gcm = "0.10"
+cbc = { version = "0.1", features = ["alloc"] }
+getrandom = "0.2"
+keyring = "3"
+snap = "1"
+sha2 = "0.10"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip", "charset", "http2"] }
+httpmock = "0.7"
+httpdate = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = true

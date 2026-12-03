@@ -386,7 +386,7 @@ async function testMail() {
   try {
     await api.mail.send(
       JSON.parse(JSON.stringify(mailSmtp)),
-      { subject: 'OSS Browser Test', to: mailSmtp.from, html: 'test' }
+      { subject: 'OSS Browser Plus Test', to: mailSmtp.from, html: 'test' }
     );
     toast.push(t('mail.test.success'), 'success', 1000);
   } catch (err) {

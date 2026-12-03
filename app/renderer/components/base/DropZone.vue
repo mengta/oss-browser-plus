@@ -16,16 +16,23 @@
 <script setup>
 // 等价 drop-zone 指令（app/components/directives/drop-zone.js）：
 // 拖入高亮遮罩 + drop 取路径 + document 级兜底阻止浏览器默认打开文件。
-// Electron 32+ 无 File.path：经 system.getPathForFile（preload webUtils）解析绝对路径。
+// Tauri 下优先消费 system.subscribeDragDrop 投递的绝对路径数组；
+// 保留 system.getPathForFile / File.path 分支作为 Electron 与回退路径。
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 const emit = defineEmits(['dropped']);
 const el = ref(null);
 const highlight = ref(false);
 
+let lastDragDrop = null;
+let dragDropSubscriptionId = null;
+const DRAG_DROP_DEDUPE_MS = 300;
+
 function stopPrev(e) {
-  e.stopPropagation();
-  e.preventDefault();
+  if (e) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
 }
 
 function onDragEnter(e) {
@@ -46,8 +53,19 @@ function systemApi() {
   return typeof window !== 'undefined' && window.ossBrowser ? window.ossBrowser.system : null;
 }
 
+function emitDropped(paths) {
+  if (Array.isArray(paths) && paths.length > 0) {
+    lastDragDrop = { paths: paths.slice(), at: Date.now() };
+    emit('dropped', paths.slice());
+  }
+}
+
 function onDrop(e) {
   highlight.value = false;
+  if (lastDragDrop && Date.now() - lastDragDrop.at < DRAG_DROP_DEDUPE_MS) {
+    lastDragDrop = null;
+    return;
+  }
   const api = systemApi();
   const files = e && e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
   const paths = [];
@@ -67,9 +85,7 @@ function onDrop(e) {
     }
     if (p) paths.push(p);
   }
-  if (paths.length > 0) {
-    emit('dropped', paths);
-  }
+  emitDropped(paths);
 }
 
 const docHandlers = { dragover: stopPrev, drop: stopPrev };
@@ -79,6 +95,17 @@ onMounted(() => {
     document.addEventListener('dragover', stopPrev);
     document.addEventListener('drop', stopPrev);
   }
+  const api = systemApi();
+  if (api && typeof api.subscribeDragDrop === 'function') {
+    try {
+      dragDropSubscriptionId = api.subscribeDragDrop((paths) => {
+        lastDragDrop = null;
+        emitDropped(paths);
+      });
+    } catch (err) {
+      dragDropSubscriptionId = null;
+    }
+  }
 });
 
 onBeforeUnmount(() => {
@@ -86,6 +113,7 @@ onBeforeUnmount(() => {
     document.removeEventListener('dragover', stopPrev);
     document.removeEventListener('drop', stopPrev);
   }
+  dragDropSubscriptionId = null;
 });
 
 defineExpose({ docHandlers });

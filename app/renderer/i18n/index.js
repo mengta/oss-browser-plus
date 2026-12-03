@@ -37,6 +37,14 @@ export function bindI18n(instance) {
   activeI18n = instance;
 }
 
+// 供非组件（如 Pinia store）获取当前语言翻译；未绑定时回退 key。
+export function t(key, params) {
+  if (activeI18n && activeI18n.global && typeof activeI18n.global.t === 'function') {
+    return activeI18n.global.t(key, params);
+  }
+  return key;
+}
+
 // 语言切换立即生效（无需重启），并持久化到 localStorage
 export function setLocale(locale) {
   const next = persistLocale(locale);

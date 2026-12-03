@@ -28,6 +28,7 @@ const args = process.argv.slice(2);
 const OPTS = {
   watch: args.includes('--watch'),
   distInstall: args.includes('--dist-install'),
+  tauri: args.includes('--tauri'),
 };
 
 // P1（R-P1-01）：构建目标平台解析。--target 优先，其次 PLATFORM/ARCH 环境变量，最后本机。
@@ -190,6 +191,47 @@ function recalcCspHashes() {
   console.log('--done CSP hashes (' + hashes.length + ')');
 }
 
+// ---------- RT B0-020：Tauri 产物任务（bridge.js / index.tauri.html / package.json） ----------
+async function taskBridgeShim() {
+  console.log('--rebuilding bridge.js (shim)...');
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, 'app', 'bridge', 'shim', 'index.ts')],
+    bundle: true,
+    platform: 'browser',
+    format: 'iife',
+    target: 'chrome120',
+    outfile: path.join(DIST, 'bridge.js'),
+    minify: !OPTS.watch,
+    legalComments: 'none',
+    sourcemap: false,
+    define: {
+      'process.env.NODE_ENV': JSON.stringify(OPTS.watch ? 'development' : 'production'),
+    },
+    logLevel: 'silent',
+  });
+  console.log('--done dist/bridge.js');
+}
+
+function taskCopyIndexTauri() {
+  const src = path.join(ROOT, 'app', 'index.tauri.html');
+  if (!fs.existsSync(src)) throw new Error('missing app/index.tauri.html');
+  fs.copyFileSync(src, path.join(DIST, 'index.html'));
+  console.log('--done index.html (tauri)');
+  recalcCspHashes();
+}
+
+function taskGenPackageTauri() {
+  const info = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  delete info.devDependencies;
+  delete info.ava;
+  delete info.build;
+  delete info.main;
+  delete info.scripts;
+  info.scripts = {};
+  fs.writeFileSync(path.join(DIST, 'package.json'), JSON.stringify(info, null, 2));
+  console.log('--done dist/package.json (tauri)');
+}
+
 // ---------- 任务：gen-package（D4：npm install --omit=dev 替代 yarn） ----------
 function taskGenPackage() {
   const info = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -322,8 +364,27 @@ function taskWatch() {
   });
 }
 
+async function runBuildTauri() {
+  fs.rmSync(DIST, { recursive: true, force: true });
+  fs.mkdirSync(DIST, { recursive: true });
+  console.log(`--target ${TARGET_DIR} (tauri)`);
+  taskAppCSS();
+  taskCopyIndexTauri();
+  taskCopyDocs();
+  taskCopyIcons();
+  taskCopyStatic();
+  taskGenPackageTauri();
+  await taskBridgeShim();
+  await taskRenderer();
+  console.log('--build complete (tauri)');
+}
+
 // ---------- build 主流程 ----------
 async function runBuild() {
+  if (OPTS.tauri) {
+    await runBuildTauri();
+    return;
+  }
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
   console.log(`--target ${TARGET_DIR}`);

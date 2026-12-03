@@ -56,7 +56,22 @@ test('上传文件后任务列表出现且对象出现在列表', async () => {
 
   // CS-04 / T-CS-10：进度文件名脱敏核验（5.6.1-5a，凭证就位时生效）
   // saveProg 经 DelayDone 1000ms 防抖落盘，轮询等待脱敏命名文件出现
-  const progDir = path.join(os.homedir(), '.oss-browser');
+  function progressDir() {
+    if (process.platform === 'win32') {
+      return path.join(
+        process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'),
+        'oss-browser-plus'
+      );
+    }
+    if (process.platform === 'darwin') {
+      return path.join(os.homedir(), 'Library', 'Application Support', 'oss-browser-plus');
+    }
+    return path.join(
+      process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'),
+      'oss-browser-plus'
+    );
+  }
+  const progDir = progressDir();
   let hashed = [];
   for (let i = 0; i < 20; i++) {
     // 轮询为串行依赖（后一尝试取决于前一未命中），循环内 await 为正当用法

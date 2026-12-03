@@ -49,16 +49,13 @@
               {{ t('status.retrying') }} ({{ item.retryTimes }})
             </template>
             <template v-else>
-              <span :class="{ 'text-danger': item.status === 'failed' }">{{ t('status.' + item.status) || item.status }}</span>
-              <a
-                v-if="item.status === 'failed' && item.message"
-                href="#"
-                class="msg"
-                data-testid="download-row-message"
-                :title="item.message"
+              <span
+                :class="{ 'text-danger': item.status === 'failed', 'msg-copy': item.status === 'failed' && item.message }"
+                :title="item.status === 'failed' && item.message ? sanitizeErrorText(item.message) : ''"
+                @click="copyRowError(item)"
               >
-                i
-              </a>
+                {{ t('status.' + item.status) || item.status }}
+              </span>
             </template>
           </div>
           <div class="col-size">
@@ -124,10 +121,12 @@ import LongScrollList from '../base/LongScrollList.vue';
 import { useTransferStore } from '../../../stores/transfer.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { sizeFormat } from '../../../services/file-size.js';
+import { useToastStore, sanitizeErrorText } from '../../../stores/toast.js';
 
 const { t } = useI18n();
 const transferStore = useTransferStore();
 const ui = useUiStore();
+const toast = useToastStore();
 
 const limitTo = ref(100);
 
@@ -162,6 +161,15 @@ function barClass(item) {
   if (item.status === 'failed') return 'bar-danger';
   if (item.status === 'finished') return 'bar-success';
   return 'bar-primary';
+}
+
+function copyRowError(item) {
+  if (!item || item.status !== 'failed' || !item.message) return;
+  Promise.resolve(toast.copy(sanitizeErrorText(item.message)))
+    .then((res) => {
+      if (!res || res.ok !== false) toast.push(t('copy.successfully'), 'success', 2000);
+    })
+    .catch(() => {});
 }
 
 function rowTip(item) {
@@ -335,5 +343,9 @@ async function onClearAll() {
   padding: 4px;
   color: var(--vsc-fg-muted);
   font-size: 12px;
+}
+.msg-copy {
+  cursor: copy;
+  text-decoration: underline dotted;
 }
 </style>

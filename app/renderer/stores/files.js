@@ -5,6 +5,7 @@
 import { defineStore } from 'pinia';
 import { ossClient } from '../services/oss-client.js';
 import { useToastStore } from './toast.js';
+import { t } from '../i18n/index.js';
 
 const VIEW_LS_KEY = 'is-list-view';
 
@@ -170,8 +171,12 @@ export const useFilesStore = defineStore('files', {
     notifyError(err) {
       const code = (err && err.code) || 'Error';
       const message = (err && err.message) || String(err || '');
+      const denied =
+        code === 'NO_PERMISSION' ||
+        /AccessDenied|Forbidden|not authorized|没有权限|forbidden/i.test(message);
+      const text = denied ? t('files.error.noPermission') : code + ': ' + message;
       try {
-        useToastStore().push(code + ': ' + message, 'danger', 4000);
+        useToastStore().push(text, 'danger', 60000);
       } catch (e) {
         console.error(code + ': ' + message, err);
       }

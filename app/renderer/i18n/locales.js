@@ -26,7 +26,7 @@ export function buildMessages(snapshotData) {
   if (appName && typeof appName === 'object') {
     for (const key of Object.keys(appName)) {
       if (messages[key]) {
-        messages[key]['app.name'] = appName[key] || 'OSS Browser';
+        messages[key]['app.name'] = appName[key] || 'OSS Browser Plus';
       }
     }
   }

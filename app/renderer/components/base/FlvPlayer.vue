@@ -37,15 +37,14 @@ async function build() {
     return;
   }
   try {
-    const res = await api.system.getStaticServerPort();
-    const port = res && res.ok ? res.data : NaN;
-    if (!Number.isFinite(port)) {
-      throw new Error('static server port is not ready');
+    const res = await api.system.getStaticUrl('flv-player.html');
+    const base = res && res.ok ? res.data : '';
+    if (!base) {
+      throw new Error('static server is not ready');
     }
     url.value =
-      'http://localhost:' +
-      port +
-      '/flv-player.html?src=' +
+      base +
+      '&src=' +
       encodeURIComponent(props.src) +
       '&autoplay=' +
       (props.autoplay ? 'autoplay' : '');

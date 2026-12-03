@@ -1,0 +1,102 @@
+{
+  "documentedFrom": "node/capabilities/transfer.js:73-92（snapshot 字段集合与 percent 取整规则）",
+  "note": "status 字面量仅 waiting/started/paused/failed/finished/canceled；retryTimes 仅 statuschange 事件追加。",
+  "cases": [
+    {
+      "input": {
+        "taskId": "up-1",
+        "type": "upload",
+        "prog": {
+          "loaded": 0,
+          "total": 100
+        },
+        "extra": {
+          "status": "waiting",
+          "from": "C:/tmp/a.txt",
+          "to": "oss://b/a.txt"
+        }
+      },
+      "expected": {
+        "taskId": "up-1",
+        "type": "upload",
+        "status": "waiting",
+        "percent": 0,
+        "prog": {
+          "loaded": 0,
+          "total": 100
+        },
+        "speed": 0,
+        "message": "",
+        "ecCode": "",
+        "requestId": "",
+        "from": "C:/tmp/a.txt",
+        "to": "oss://b/a.txt"
+      }
+    },
+    {
+      "input": {
+        "taskId": "up-2",
+        "type": "upload",
+        "prog": {
+          "loaded": 37,
+          "total": 100
+        },
+        "extra": {
+          "status": "started",
+          "speed": 2048,
+          "retryTimes": 1,
+          "from": "C:/tmp/b.bin",
+          "to": "oss://b/b.bin"
+        }
+      },
+      "expected": {
+        "taskId": "up-2",
+        "type": "upload",
+        "status": "started",
+        "percent": 37,
+        "prog": {
+          "loaded": 37,
+          "total": 100
+        },
+        "speed": 2048,
+        "message": "",
+        "ecCode": "",
+        "requestId": "",
+        "from": "C:/tmp/b.bin",
+        "to": "oss://b/b.bin",
+        "retryTimes": 1
+      }
+    },
+    {
+      "input": {
+        "taskId": "down-3",
+        "type": "download",
+        "prog": {
+          "loaded": 100,
+          "total": 100
+        },
+        "extra": {
+          "status": "finished",
+          "percent": 100,
+          "message": "boom",
+          "ecCode": "EC001",
+          "requestId": "req-1"
+        }
+      },
+      "expected": {
+        "taskId": "down-3",
+        "type": "download",
+        "status": "finished",
+        "percent": 100,
+        "prog": {
+          "loaded": 100,
+          "total": 100
+        },
+        "speed": 0,
+        "message": "boom",
+        "ecCode": "EC001",
+        "requestId": "req-1"
+      }
+    }
+  ]
+}

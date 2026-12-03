@@ -1,0 +1,66 @@
+{
+  "documentedFrom": "STS RPC V1 签名（独立 Python 实现对照，B1-123）",
+  "cases": [
+    {
+      "name": "describe-regions",
+      "secret": "testsecret",
+      "method": "GET",
+      "params": {
+        "Action": "DescribeRegions",
+        "Format": "XML",
+        "Version": "2014-05-26",
+        "AccessKeyId": "testid",
+        "SignatureMethod": "HMAC-SHA1",
+        "SignatureNonce": "NwDAxvLU6tFE0DVb",
+        "SignatureVersion": "1.0",
+        "Timestamp": "2016-02-23T12:46:24Z"
+      },
+      "expected": {
+        "signature": "G7LmEJTNnw2TnBXbxLKS+DUOajw="
+      }
+    },
+    {
+      "name": "assume-role-policy",
+      "secret": "LTAI-FIXTURE-SECRET",
+      "method": "GET",
+      "params": {
+        "Action": "AssumeRole",
+        "Format": "JSON",
+        "Version": "2015-04-01",
+        "AccessKeyId": "LTAI-FIXTURE-ACCESS",
+        "SignatureMethod": "HMAC-SHA1",
+        "SignatureNonce": "0123456789abcdef0123456789abcdef",
+        "SignatureVersion": "1.0",
+        "Timestamp": "2026-12-01T08:00:00Z",
+        "RoleArn": "acs:ram::1234567890:role/oss-reader",
+        "RoleSessionName": "oss-browser",
+        "Policy": "{\"Version\":\"1\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"oss:GetObject\"],\"Resource\":[\"acs:oss:*:*:demo/*\"]}]}",
+        "DurationSeconds": "3600"
+      },
+      "expected": {
+        "signature": "1g5kJPdnpaD8ZYAUM+nebbJxLrk="
+      }
+    },
+    {
+      "name": "special-chars",
+      "secret": "sec ret+!*'()",
+      "method": "GET",
+      "params": {
+        "Action": "AssumeRole",
+        "Format": "JSON",
+        "Version": "2015-04-01",
+        "AccessKeyId": "AK+特殊",
+        "SignatureMethod": "HMAC-SHA1",
+        "SignatureNonce": "nonce with space",
+        "SignatureVersion": "1.0",
+        "Timestamp": "2026-12-01T08:00:00Z",
+        "RoleArn": "acs:ram::1:role/a b+c",
+        "RoleSessionName": "oss-浏览器",
+        "SecurityToken": "sts token+/="
+      },
+      "expected": {
+        "signature": "dcXSn8qIv/hjC48JwkKdpyM0r4U="
+      }
+    }
+  ]
+}

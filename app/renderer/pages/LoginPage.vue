@@ -156,16 +156,17 @@ const loading = ref(false);
 // 登录失败提示：长驻 60s，输入内容变化时立即消失
 const LOGIN_ERROR_TTL = 60000;
 const loginErrorToastId = ref(null);
-function showLoginError(code, message) {
+function showLoginError(code, message, requestId) {
   if (loginErrorToastId.value != null) {
     toast.remove(loginErrorToastId.value);
   }
-  loginErrorToastId.value = toast.push(code + ':' + message, 'danger', LOGIN_ERROR_TTL);
+  const suffix = requestId ? ' [requestId: ' + requestId + ']' : '';
+  loginErrorToastId.value = toast.push(code + ':' + message + suffix, 'danger', LOGIN_ERROR_TTL);
 }
+// 输入/登录方式变化时不再立即移除，而是将错误提示重置为 3s 后消失（全站统一）。
 function dismissLoginError() {
   if (loginErrorToastId.value != null) {
-    toast.remove(loginErrorToastId.value);
-    loginErrorToastId.value = null;
+    toast.shrinkErrors(3000);
   }
 }
 
@@ -197,6 +198,7 @@ function onImportConfig(cfg) {
     credentialForm.value.applyExternal(item);
   }
   importOpen.value = false;
+  onSubmit();
 }
 
 // 授权码登录态（原 Angular loginCtrl 的 item.authToken / authTokenInfo 语义）
@@ -230,13 +232,15 @@ async function onTokenSubmit() {
     const tokenPayload = Object.assign({}, authTokenInfo.value);
     tokenPayload.requestpaystatus = localStorage.getItem(SHOW_REQUEST_PAY) || 'NO';
     await auth.login(tokenPayload);
+    if (auth.listBucketsDenied) localStorage.setItem('oss-buckets-denied', '1');
     toast.push(t('login.successfully'), 'success', 1000);
     await router.replace('/');
     goToFilesPage();
   } catch (err) {
     const code = (err && err.code) || (auth.lastError && auth.lastError.code) || 'Error';
     const message = (err && err.message) || (auth.lastError && auth.lastError.message) || '';
-    showLoginError(code, message);
+    const requestId = (err && err.requestId) || '';
+    showLoginError(code, message, requestId);
   } finally {
     loading.value = false;
   }
@@ -295,6 +299,7 @@ async function onSubmit() {
 
   try {
     await auth.login(data, { remember: remember.value });
+    if (auth.listBucketsDenied) localStorage.setItem('oss-buckets-denied', '1');
     // 等价原登录成功回调：非 {region} 模板端点时从 eptpl 提取 region 回写
     if (!data.region && String(data.eptpl || '').indexOf('{region}') === -1) {
       const matched = String(data.eptpl || '').match(/https?:\/\/(\S*)\.aliyuncs\.com/);
@@ -309,7 +314,8 @@ async function onSubmit() {
   } catch (err) {
     const code = (err && err.code) || (auth.lastError && auth.lastError.code) || 'Error';
     const message = (err && err.message) || (auth.lastError && auth.lastError.message) || '';
-    showLoginError(code, message);
+    const requestId = (err && err.requestId) || '';
+    showLoginError(code, message, requestId);
   } finally {
     loading.value = false;
   }

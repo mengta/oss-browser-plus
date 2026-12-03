@@ -19,6 +19,13 @@ var os = require("os");
 var path = require("path");
 var nativeImage = require("electron").nativeImage;
 
+// 应用数据目录固定为 oss-browser-plus（跨平台同名），避免随显示名变化。
+var dataRoot =
+  process.platform === "win32" || process.platform === "darwin"
+    ? app.getPath("appData")
+    : process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share");
+app.setPath("userData", path.join(dataRoot, "oss-browser-plus"));
+
 // P4（R-P4-02/03/06）：统一日志模块（info+ 落盘、5MB×5、7 天、脱敏），禁止 silent
 var loggerModule = require("./node/lib/logger");
 var log = loggerModule.logger("main");
@@ -77,7 +84,7 @@ function createWindow() {
     height: 700,
     minWidth: 1020,
     minHeight: 660,
-    title: custom.title || "OSS Browser",
+    title: custom.title || "OSS Browser Plus",
     icon: custom.logo_ico || path.join(__dirname, "icons", "icon.ico"),
 
     webPreferences: {
@@ -106,7 +113,7 @@ function createWindow() {
   // Create the browser window.   http://electron.atom.io/docs/api/browser-window/
   win = new BrowserWindow(opt);
 
-  win.setTitle(custom.title || "OSS Browser");
+  win.setTitle(custom.title || "OSS Browser Plus");
 
   // P3（R-P3-05）：导航 / 新窗口 / webview / 权限请求收紧
   var appRoot = path.resolve(__dirname);
@@ -251,7 +258,7 @@ ipcMain.handle("app:install-restart", (event, version) => {
   moveFile(from, to, function (e) {
     if (e)
       fs.writeFileSync(
-        path.join(os.homedir(), ".oss-browser", "upgrade-error.txt"),
+        path.join(app.getPath("userData"), "upgrade-error.txt"),
         JSON.stringify(e)
       );
     app.relaunch();
@@ -625,8 +632,8 @@ ipcMain.handle("mail:sendTest", async function (event, smtp, to) {
     var sending = transporter.sendMail({
       from: smtp.from || smtp.user,
       to: to,
-      subject: "OSS Browser SMTP Test",
-      text: "This is a test mail from OSS Browser.",
+      subject: "OSS Browser Plus SMTP Test",
+      text: "This is a test mail from OSS Browser Plus.",
     });
     var timer = new Promise(function (resolve, reject) {
       setTimeout(function () {

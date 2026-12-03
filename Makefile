@@ -1,6 +1,6 @@
 
 VERSION=1.19.2
-NAME=oss-browser
+NAME=oss-browser-plus
 CUSTOM=./custom
 
 # P5-03：electron-builder（26.18.0）替代 electron-packager 7.1.0

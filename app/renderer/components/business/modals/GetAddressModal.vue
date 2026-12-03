@@ -282,6 +282,14 @@ function onClose() {
   min-width: 520px;
   max-width: 720px;
 }
+.qr-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 12px 0;
+  text-align: center;
+}
 .form-group {
   display: flex;
   align-items: flex-start;

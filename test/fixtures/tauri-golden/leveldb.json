@@ -1,0 +1,80 @@
+{
+  "documentedFrom": "Electron userData/Local Storage/leveldb（PREP-03 采集样本）",
+  "note": "严格字节级解析（B1-113/114）：SSTable 解 snappy 数据块并剥离内部键 8B（seq+type）后缀；WAL 重放 WriteBatch。000003.ldb 实测 17 个业务键、000004.log 实测 8 个，合并并集仍为 17 个（log 键均已在 ldb 中）。",
+  "cases": [
+    {
+      "input": {
+        "file": "local-storage/leveldb/000003.ldb"
+      },
+      "expected": {
+        "keys": [
+          "auth-his",
+          "auth-info",
+          "auth-keep",
+          "auth-remember",
+          "diag-key",
+          "enc-dek",
+          "gtab",
+          "gtag",
+          "is-list-view",
+          "keep-me-logged-in",
+          "key-authtoken",
+          "lang",
+          "mailSender",
+          "p0-16-probe",
+          "show-request-pay",
+          "show-secure",
+          "vsc-theme"
+        ]
+      }
+    },
+    {
+      "input": {
+        "file": "local-storage/leveldb/000004.log"
+      },
+      "expected": {
+        "keys": [
+          "auth-his",
+          "auth-info",
+          "auth-keep",
+          "auth-remember",
+          "gtab",
+          "keep-me-logged-in",
+          "lang",
+          "localInspectorVersion",
+          "vsc-theme"
+        ]
+      }
+    },
+    {
+      "input": {
+        "files": [
+          "local-storage/leveldb/000003.ldb",
+          "local-storage/leveldb/000004.log"
+        ]
+      },
+      "expected": {
+        "keys": [
+          "auth-his",
+          "auth-info",
+          "auth-keep",
+          "auth-remember",
+          "diag-key",
+          "enc-dek",
+          "gtab",
+          "gtag",
+          "is-list-view",
+          "keep-me-logged-in",
+          "key-authtoken",
+          "lang",
+          "localInspectorVersion",
+          "mailSender",
+          "p0-16-probe",
+          "show-request-pay",
+          "show-secure",
+          "vsc-theme"
+        ]
+      }
+    }
+  ]
+}

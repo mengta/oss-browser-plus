@@ -42,7 +42,13 @@ const showSecret = ref(false);
 function doParse() {
   const result = parse(text.value || '');
   parsed.value = result.data || null;
-  parseError.value = result.error ? t('auth.importConfig.error.invalid') : '';
+  if (result.error === 'missing') {
+    parseError.value = t('auth.importConfig.error.missing', {
+      fields: (result.fields || []).join(', '),
+    });
+  } else {
+    parseError.value = result.error ? t('auth.importConfig.error.invalid') : '';
+  }
 }
 
 function doImport() {

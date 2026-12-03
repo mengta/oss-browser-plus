@@ -35,9 +35,9 @@ describe('toast store', () => {
   it('去重、自动消失与复制', async () => {
     vi.useFakeTimers();
     const store = useToastStore();
-    const id = store.push('boom', 'danger', 1000);
+    const id = store.push('boom', 'success', 1000);
     expect(id).not.toBe(null);
-    expect(store.push('boom', 'danger', 1000)).toBe(null);
+    expect(store.push('boom', 'success', 1000)).toBe(null);
     expect(store.count).toBe(1);
 
     vi.advanceTimersByTime(1100);

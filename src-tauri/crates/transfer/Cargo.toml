@@ -1,0 +1,18 @@
+[package]
+name = "transfer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+osb-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+oss = { path = "../oss" }
+tokio.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+httpmock.workspace = true
+tokio.workspace = true

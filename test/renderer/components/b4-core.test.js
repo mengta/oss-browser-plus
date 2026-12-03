@@ -43,7 +43,7 @@ describe('TopBar：品牌/登录态/语言/退出/升级角标', () => {
     await flushPromises();
     const brand = wrapper.find('.navbar-brand');
     expect(brand.text()).toBe('');
-    expect(brand.attributes('title')).toBe('OSS浏览器');
+    expect(brand.attributes('title')).toBe('OSS Browser Plus');
     expect(brand.find('.brand-logo').exists()).toBe(true);
     expect(wrapper.find('[data-testid="topbar-version"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="topbar-settings"]').exists()).toBe(true);

@@ -1,11 +1,11 @@
 export const bootstrapFixture = {
-  appId: 'oss-browser',
+  appId: 'oss-browser-plus',
   appVersion: '1.20.6',
-  appTitle: 'OSS Browser',
-  appName: { 'zh-CN': 'OSS浏览器', 'en-US': 'OSS Browser' },
+  appTitle: 'OSS Browser Plus',
+  appName: { 'zh-CN': 'OSS Browser Plus', 'en-US': 'OSS Browser Plus' },
   logo: 'icons/icon.png',
   aboutHtml: '',
-  configPath: '/tmp/.oss-browser',
+  configPath: '/tmp/oss-browser-plus',
   releaseNotesUrl: 'https://example.com/release-notes/',
   upgradeUrl: 'https://example.com/upgrade.json',
   locales: {

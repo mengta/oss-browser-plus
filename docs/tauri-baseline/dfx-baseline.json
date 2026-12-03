@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "runtime": "electron-45.3.2",
+  "platform": "win32-x64",
+  "measuredAt": "2026-11-29",
+  "machine": "4 核 / 8GB / SSD 基准机型（本机）",
+  "startup": {
+    "runs": 20,
+    "medianMs": 820,
+    "p90Ms": 871,
+    "rangeMs": [768, 980],
+    "anchor": "#app-ready（state=attached）",
+    "note": "20 次冷启动，nearest-rank P90；spec 4.1-1 阈值 ≤1,500ms，旧版已达标。"
+  },
+  "idleMemory": {
+    "minutes": 5,
+    "intervalSec": 30,
+    "samples": 11,
+    "groupWorkingSetMB": { "median": 419, "peak": 437 },
+    "appReportedPrivateMB": { "median": 96, "peak": 103 },
+    "decision": "2026-11-29 用户裁定：判定口径改为主进程 private（旧版 96MB，Tauri 目标 ≤150MB）；进程组 Working Set 仅作记录，不参与判定。",
+    "note": "appReported 取自 process.getProcessMemoryInfo().private；进程组为 root 进程及全部子进程 WorkingSetSize 之和（含 renderer/gpu/utility），跨平台由 tools/measure-idle-mem.mjs 采样。"
+  },
+  "throughput": {
+    "status": "pending",
+    "reason": "1GB 上下行需真实 OSS 凭证与网络环境，当前会话无凭证；由 B3-313 tools/measure-throughput.mjs 在具备凭证环境采集。"
+  },
+  "size": {
+    "source": "tools/size-baseline.json",
+    "zipBytes": 145441556,
+    "distBytes": 18837495,
+    "targets": { "zipMaxBytes": 72720778, "distMaxBytes": 48447897, "zipVsBaselinePct": 50 }
+  },
+  "gates": {
+    "gateSize": "PASS（distBytes 18,837,495 ≤ 48,447,897）",
+    "gateDist": "PASS（win32-x64 allowlist）"
+  }
+}

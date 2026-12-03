@@ -147,11 +147,11 @@ if (ZIP) {
   if (entries.length) {
     const hasExecutable = entries.some((n) => {
       const p = n.replace(/\\/g, '/');
-      return /(^|\/)oss-browser(\.exe)?$/i.test(p) || /(^|\/)oss-browser\.app\//i.test(p);
+      return /(^|\/)oss-browser(-plus)?(\.exe)?$/i.test(p) || /(^|\/)oss-browser(-plus)?\.app\//i.test(p);
     });
     const hasCustom = entries.some((n) => /resources\/custom\/index\.js$/i.test(n.replace(/\\/g, '/')));
     const hasAsar = entries.some((n) => /resources\/app\.asar$/i.test(n.replace(/\\/g, '/')));
-    if (!hasExecutable) problems.push('GATE_CORE_MISSING: oss-browser');
+    if (!hasExecutable) problems.push('GATE_CORE_MISSING: oss-browser-plus');
     if (!hasCustom) problems.push('GATE_CORE_MISSING: resources/custom/index.js');
     if (!hasAsar) problems.push('GATE_CORE_MISSING: resources/app.asar');
   }

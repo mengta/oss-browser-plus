@@ -206,7 +206,7 @@ describe('SettingsModal SMTP（B2-03 加密保存与测试邮件）', () => {
     await flushMicro();
     await nextTick();
 
-    expect(sentInfo.subject).toBe('OSS Browser Test');
+    expect(sentInfo.subject).toBe('OSS Browser Plus Test');
     expect(sentInfo.to).toBe('a@example.com');
     expect(sentInfo.html).toBe('test');
     const toast = useToastStore();

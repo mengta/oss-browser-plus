@@ -1,0 +1,67 @@
+{
+  "platform": "win32",
+  "minutes": 5,
+  "intervalSec": 30,
+  "samplesCount": 11,
+  "samples": [
+    {
+      "t": 0,
+      "reportedMB": 103,
+      "groupMB": 437
+    },
+    {
+      "t": 31,
+      "reportedMB": 97,
+      "groupMB": 409
+    },
+    {
+      "t": 62,
+      "reportedMB": 94,
+      "groupMB": 404
+    },
+    {
+      "t": 93,
+      "reportedMB": 94,
+      "groupMB": 404
+    },
+    {
+      "t": 124,
+      "reportedMB": 94,
+      "groupMB": 404
+    },
+    {
+      "t": 155,
+      "reportedMB": 94,
+      "groupMB": 419
+    },
+    {
+      "t": 186,
+      "reportedMB": 96,
+      "groupMB": 423
+    },
+    {
+      "t": 217,
+      "reportedMB": 96,
+      "groupMB": 423
+    },
+    {
+      "t": 248,
+      "reportedMB": 96,
+      "groupMB": 421
+    },
+    {
+      "t": 279,
+      "reportedMB": 96,
+      "groupMB": 418
+    },
+    {
+      "t": 310,
+      "reportedMB": 96,
+      "groupMB": 419
+    }
+  ],
+  "peakGroupMB": 437,
+  "medianGroupMB": 419,
+  "thresholdMB": 150,
+  "pass": false
+}

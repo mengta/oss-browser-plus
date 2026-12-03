@@ -1,0 +1,18 @@
+[package]
+name = "ram-sts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+[dependencies]
+osb-core.workspace = true
+oss.workspace = true
+base64.workspace = true
+hmac.workspace = true
+sha1.workspace = true
+getrandom.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+httpmock.workspace = true
+tokio.workspace = true

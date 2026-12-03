@@ -150,6 +150,10 @@ onMounted(() => {
     router.replace('/login');
     return;
   }
+  if (localStorage.getItem('oss-buckets-denied') === '1') {
+    localStorage.removeItem('oss-buckets-denied');
+    toastStore.push(t('login.restricted.tip'), 'warn', 6000);
+  }
   initSession();
 });
 

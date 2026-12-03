@@ -53,6 +53,14 @@ jobs:
       - name: Verify IPC allowlist
         run: node tools/verify-allowlist.mjs --require-all
 
+      - name: Verify Tauri parity & generated artifacts
+        run: |
+          node tools/gen-icons.mjs --check
+          node tools/gen-bootstrap.mjs --check
+          node tools/gen-capabilities.mjs --check
+          node tools/verify-allowlist.mjs --target=tauri
+          node tools/pack-tauri.mjs --dry-run
+
       - name: Logging & size rules
         run: |
           node tools/count-console.mjs --fail-on-hit
@@ -63,6 +71,40 @@ jobs:
 
       - name: List performance gate (virtual scroll)
         run: node tools/measure-list-perf.mjs --rows=1000 --gate
+
+  rust:
+    name: Rust gate (fmt + clippy + test)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry & target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: cargo fmt
+        working-directory: src-tauri
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy
+        working-directory: src-tauri
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test --workspace
+
+      - name: cargo build (release)
+        working-directory: src-tauri
+        run: cargo build --release
 
   unit:
     name: Unit tests (ava + Vitest)

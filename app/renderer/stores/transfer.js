@@ -112,6 +112,7 @@ export const useTransferStore = defineStore('transfer', {
     dispose() {
       // 先清理定时器（即使未订阅也要清，避免迟到回调）
       this.clearTimers();
+      this.stopSync();
       if (this._saveTimer) {
         clearTimeout(this._saveTimer);
         this._saveTimer = null;
@@ -155,8 +156,14 @@ export const useTransferStore = defineStore('transfer', {
       const loads = [];
       if (this.uploads.length === 0) loads.push(this.loadProgress().then(() => this.checkStart()));
       if (this.downloads.length === 0) loads.push(this.loadDownloadProgress().then(() => this.checkStartDownloads()));
-      if (loads.length === 0) return Promise.resolve(this.uploads);
-      return Promise.all(loads).then(() => this.uploads);
+      if (loads.length === 0) {
+        if (this.uploads.length || this.downloads.length) this.startSync();
+        return Promise.resolve(this.uploads);
+      }
+      return Promise.all(loads).then(() => {
+        if (this.uploads.length || this.downloads.length) this.startSync();
+        return this.uploads;
+      });
     },
 
     // ---------- 广播驱动（上传/下载共用 taskId 分发） ----------
@@ -169,7 +176,9 @@ export const useTransferStore = defineStore('transfer', {
       const task = this.findTask(payload.taskId);
       if (!task) return;
       const prev = task.status;
-      task.status = payload.status || prev;
+      const STATUS_MAP = { started: 'running', paused: 'stopped', canceled: 'stopped' };
+      const incoming = payload.status || prev;
+      task.status = STATUS_MAP[incoming] || incoming;
       if (payload.prog) {
         task.prog = { loaded: payload.prog.loaded || 0, total: payload.prog.total || task.prog.total };
       }
@@ -208,8 +217,82 @@ export const useTransferStore = defineStore('transfer', {
       }
     },
 
+    // ---------- 后端状态轮询兜底（不依赖 transfer:progress 事件） ----------
+    startSync() {
+      if (this._syncTimer) return;
+      if (typeof setInterval !== 'function') return;
+      // 仅 Tauri 运行时（注入 __TAURI__）启用轮询兜底；单测/jsdom 不启动，避免干扰时序。
+      if (typeof window === 'undefined' || !window.__TAURI__) return;
+      this._syncTimer = setInterval(() => {
+        this.syncFromBackend();
+      }, 800);
+    },
+    stopSync() {
+      if (this._syncTimer) {
+        clearInterval(this._syncTimer);
+        this._syncTimer = null;
+      }
+    },
+    async syncFromBackend() {
+      const api = transferApi();
+      if (!api || typeof api.getTasks !== 'function') return;
+      let res;
+      try {
+        res = await api.getTasks();
+      } catch (err) {
+        return;
+      }
+      const list = unwrap(res);
+      const STATUS_MAP = { started: 'running', paused: 'stopped', canceled: 'stopped' };
+      if (Array.isArray(list)) {
+        for (const snap of list) {
+          const task = this.findTask(snap && snap.taskId);
+          if (!task) continue;
+          const prev = task.status;
+          const incoming = snap.status || task.status;
+          task.status = STATUS_MAP[incoming] || incoming;
+          if (snap.prog) {
+            task.prog = {
+              loaded: snap.prog.loaded || 0,
+              total: snap.prog.total || task.prog.total,
+            };
+          }
+          if (typeof snap.speed === 'number') task.speed = snap.speed;
+          task.message = snap.message || task.message || '';
+          task.ecCode = snap.ecCode || '';
+          task.requestId = snap.requestId || '';
+          if (task.status === 'finished') {
+            task.prog = { loaded: task.prog.total, total: task.prog.total };
+            if (prev !== 'finished' && task.type === 'upload') {
+              this.lastUploadFinished = {
+                taskId: task.taskId,
+                bucket: (task.to && task.to.bucket) || '',
+                key: (task.to && task.to.key) || '',
+                at: Date.now(),
+              };
+            }
+          }
+        }
+      }
+      this.concurrency = this.uploads.filter(
+        (t) => ['running', 'retrying', 'verifying'].indexOf(t.status) !== -1
+      ).length;
+      this.downloadConcurrency = this.downloads.filter(
+        (t) => ['running', 'retrying', 'verifying'].indexOf(t.status) !== -1
+      ).length;
+      this.checkStart();
+      this.checkStartDownloads();
+      this.saveProgress();
+      this.saveDownloadProgress();
+      const active = [...this.uploads, ...this.downloads].filter(
+        (t) => ['finished', 'failed', 'stopped'].indexOf(t.status) === -1
+      ).length;
+      if (active === 0) this.stopSync();
+    },
+
     // ---------- 上传入队（选择/拖拽 → 目录递归 → 建目录 → 创建任务） ----------
     async createUploadJobs(filePaths, bucketInfo) {
+      this.subscribe();
       const api = transferApi();
       if (!api || typeof api.scanFolder !== 'function') return [];
       const auth = useAuthStore().info || {};
@@ -258,6 +341,7 @@ export const useTransferStore = defineStore('transfer', {
     // 等价 oss-download-manager：基准目录 = dirname(首项 path)；local = toLocalPath + relative(base, item.path)；
     // 目录项递归 oss.listFiles 分页；本地目录经 transfer.ensureDirs（P0 后渲染层无 fs）。
     async createDownloadJobs(items, toLocalPath, bucketInfo) {
+      this.subscribe();
       const transfer = transferApi();
       if (!transfer || typeof transfer.ensureDirs !== 'function') return [];
       if (!Array.isArray(items) || items.length === 0 || !toLocalPath) return [];
@@ -383,6 +467,7 @@ export const useTransferStore = defineStore('transfer', {
         this.uploads.push(task);
         this.checkStart();
       }
+      this.startSync();
       return task;
     },
 

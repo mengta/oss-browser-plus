@@ -56,7 +56,7 @@ export function createRendererApp() {
 const mountEl = document.getElementById('vue-app');
 if (mountEl) {
   const { app, router, store, snapshot } = createRendererApp();
-  if (document.title === 'OSS Browser' && snapshot && snapshot.appTitle) {
+  if (document.title === 'OSS Browser Plus' && snapshot && snapshot.appTitle) {
     document.title = snapshot.appTitle;
   }
 

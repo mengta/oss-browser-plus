@@ -178,6 +178,16 @@
     }
   }
 
+  function finish(type, data) {
+    var missing = [];
+
+    if (!data.id) { missing.push(FIELD_LABELS.id); }
+    if (!data.secret) { missing.push(FIELD_LABELS.secret); }
+    if (missing.length) { return { error: 'missing', fields: missing }; }
+
+    return { type: type, data: data };
+  }
+
   function parse(text) {
     text = String(text || '').trim();
 
@@ -194,7 +204,7 @@
 
         var data = pickFields(flat);
 
-        if (data) { return { type: 'json', data: sanitize(data) }; }
+        if (data) { return finish('json', sanitize(data)); }
 
         return { error: 'notFound' };
       }
@@ -204,7 +214,7 @@
     if (text.charAt(0) === '<' || /<\w[\w:.-]*(\s[^>]*)?>/.test(text)) {
       var dataXml = pickFields(parseXml(text));
 
-      if (dataXml) { return { type: 'xml', data: sanitize(dataXml) }; }
+      if (dataXml) { return finish('xml', sanitize(dataXml)); }
     }
 
     // 3. YAML / key:value 逐行解析
@@ -213,7 +223,7 @@
     if (Object.keys(kvLines).length) {
       var dataLines = pickFields(kvLines);
 
-      if (dataLines) { return { type: 'text', data: sanitize(dataLines) }; }
+      if (dataLines) { return finish('text', sanitize(dataLines)); }
     }
 
     return { error: 'notFound' };

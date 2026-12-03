@@ -84,7 +84,12 @@ function angularShim() {
   };
 }
 
-async function launchApp() {
+async function launchApp(options = {}) {
+  // RT B0-021：E2E_DRIVER=tauri 时委派 Tauri 驱动（spawn app.exe + WebView2 CDP）。
+  // 默认（未设置）仍走下方 Electron 分支，保持双轨、不影响既有 Electron 冒烟。
+  if (process.env.E2E_DRIVER === 'tauri') {
+    return require('./launch-tauri.js').launchTauriApp(options);
+  }
   // M2：宿主会话可能残留 ELECTRON_RUN_AS_NODE=1（Playwright 内部会合并 process.env），
   // 必须在进程级清理，否则 Electron 以 Node 模式启动（ipcMain undefined）。
   delete process.env.ELECTRON_RUN_AS_NODE;
@@ -110,4 +115,4 @@ async function launchApp() {
   return { app, page };
 }
 
-module.exports = { launchApp, ROOT };
+module.exports = { launchApp, ROOT, angularShim };

@@ -1,0 +1,65 @@
+{
+  "documentedFrom": "app/preload/capabilities/credentials.js:66-79/134-148（EVP_BytesToKey MD5 单轮无盐 + AES-CBC + hex）",
+  "cases": [
+    {
+      "input": {
+        "algorithm": "aes128",
+        "plain": "a",
+        "keyB64": ""
+      },
+      "expected": {
+        "cipherHex": "bdf7c94cbdf3d26d0ad2aadfa3179cb2"
+      }
+    },
+    {
+      "input": {
+        "algorithm": "aes128",
+        "plain": "旧版密文兼容 aes128",
+        "keyB64": "azEtMTI4"
+      },
+      "expected": {
+        "cipherHex": "c584483b84fd0b2b639650959fb0de60905fd5346815c4c36d05100f0ff6be22"
+      }
+    },
+    {
+      "input": {
+        "algorithm": "aes192",
+        "plain": "a",
+        "keyB64": ""
+      },
+      "expected": {
+        "cipherHex": "bf0044bfd4c5f1202f655df8fbb8b129"
+      }
+    },
+    {
+      "input": {
+        "algorithm": "aes192",
+        "plain": "旧版密文兼容 aes192 默认密钥",
+        "keyB64": "eDgybSMqbHg4dnY="
+      },
+      "expected": {
+        "cipherHex": "b6b8a9b787cc97a7a35897a674801da8738200670686e4b6e250cca8fd4eb4e2cb91fa3c857c240d86aa268ab2676b47"
+      }
+    },
+    {
+      "input": {
+        "algorithm": "aes256",
+        "plain": "A",
+        "keyB64": "azItMjU2LWxvbmdlci1zZWVk"
+      },
+      "expected": {
+        "cipherHex": "b3edd7c8590d3f688db6d8c9524fc700"
+      }
+    },
+    {
+      "input": {
+        "algorithm": "aes256",
+        "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "keyB64": ""
+      },
+      "expected": {
+        "cipherHex": "7c639b857872a17570f26d95a57e99bec6415d10540e4aaf8500f299be9cc90dc3380a7dd87bf92c52889e7cda2ebf7b2258eca47e3d48ca48bffe993ea1ccfcda5d9f3a653af6678162989c3ae83857e0843e3b0387e97fe84f7ae33e6c274004789b2d815ee8e918ed0c128b4c4ca61e680a372b0db4fd91213bb58ed94eb97440a1495cc24fbd17e81e5f219d0078ca4962eb414f82bdbcff0e1174b428e09401ff69812b57136723dcfcfb2f2d71d0af9e902b0aaf29070ca455ac142b682f2c4c99c557f57f9114e38ad9f0d0789618478c922e1542322bfc0b822d000c0b56a6c4ce394116bd22e14275f2e0894c6dc578e20801590dfaf4dc2dee3b9d0dc15374004e7ed106ef92a247328c190200247936682525402a054da08a0cade4f45fed36f6fb0030c7c744345c495b17e6975de55815debb4a1604f6555e3c5af494e8b7c270911402addddd07fdd4f46f0873f31ab52fc74cbf9288514ff0ee661a73b0b7b728de8a419d362d43168c4eb78a3d245a6bc918c598e510fce292ece728a6ff5d891d2a171799099401773d6632a56615355ed3573756193f2e8419f766a08db1e140e5d596e8bfb03adbaff2f0ae7c6f5df2c55808f7cff76b1b71796793460f2939871b19e45ae475dd814b6228cb427897fb7d7ab3946b616ac0c36ffe7c9a607f4b2c02a881f9c3fb7d8135ef902c0a76ec359aa469533086223f47644118c61d0589c7fdb07986"
+      }
+    }
+  ]
+}

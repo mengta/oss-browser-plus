@@ -58,6 +58,10 @@ function installOss(overrides) {
   );
   window.ossBrowser = window.ossBrowser || {};
   window.ossBrowser.oss = oss;
+  window.ossBrowser.system = window.ossBrowser.system || {};
+  window.ossBrowser.system.getStaticUrl = () =>
+    Promise.resolve({ ok: true, data: 'http://127.0.0.1:7123/static/flv-player.html?token=abc' });
+  window.ossBrowser.system.getStaticServerPort = () => Promise.resolve({ ok: true, data: 7123 });
 }
 
 function mountWith(component, props, options) {
@@ -461,14 +465,15 @@ describe('FlvPlayer：静态服务装配（B3-12）', () => {
     await flushPromises();
     const iframe = wrapper.find('[data-testid="flv-iframe"]');
     expect(iframe.exists()).toBe(true);
-    expect(iframe.attributes('src')).toContain('/flv-player.html?src=');
+    expect(iframe.attributes('src')).toContain('flv-player.html');
+    expect(iframe.attributes('src')).toContain('&src=');
     expect(iframe.attributes('src')).toContain('a%20b.flv');
     expect(iframe.attributes('src')).toContain('autoplay=autoplay');
   });
 
   it('端口未就绪：展示等价不可预览提示', async () => {
     window.ossBrowser.system = Object.assign({}, window.ossBrowser.system, {
-      getStaticServerPort: () => Promise.resolve({ ok: false, code: 'UNAVAILABLE', message: 'not ready' }),
+      getStaticUrl: () => Promise.resolve({ ok: false, code: 'UNAVAILABLE', message: 'not ready' }),
     });
     const wrapper = mountWith(FlvPlayer, { src: 'https://x/a.flv' });
     await flushPromises();

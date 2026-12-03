@@ -26,9 +26,13 @@ if (!/^(win32|linux|darwin)-(x64|arm64|ia32)$/.test(target)) {
   process.exit(2);
 }
 
+const tauriMode =
+  args.includes('--tauri') || fs.existsSync(path.join(DIST, 'bridge.js'));
+
 const ALLOWED_TOP = new Set([
   'app.css',
   'app.js',
+  'bridge.js',
   'icons',
   'index.html',
   'main.js',
@@ -42,19 +46,21 @@ const ALLOWED_TOP = new Set([
   'static',
 ]);
 
-const REQUIRED_TOP = [
-  'app.css',
-  'app.js',
-  'icons',
-  'index.html',
-  'main.js',
-  'node',
-  'package.json',
-  'preload.js',
-  'release-notes',
-  'server.js',
-  'static',
-];
+const REQUIRED_TOP = tauriMode
+  ? ['app.css', 'app.js', 'bridge.js', 'icons', 'index.html', 'package.json', 'release-notes', 'static']
+  : [
+      'app.css',
+      'app.js',
+      'icons',
+      'index.html',
+      'main.js',
+      'node',
+      'package.json',
+      'preload.js',
+      'release-notes',
+      'server.js',
+      'static',
+    ];
 
 const FORBIDDEN = [
   'lib.js',

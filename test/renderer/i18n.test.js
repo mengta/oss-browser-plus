@@ -10,8 +10,8 @@ import {
 describe('renderer i18n', () => {
   it('加载三语言且 custom.appName 覆盖仅合并一次', () => {
     expect(availableLocales).toEqual(['zh-CN', 'en-US', 'ja-JP']);
-    expect(messages['zh-CN']['app.name']).toBe('OSS浏览器');
-    expect(messages['en-US']['app.name']).toBe('OSS Browser');
+    expect(messages['zh-CN']['app.name']).toBe('OSS Browser Plus');
+    expect(messages['en-US']['app.name']).toBe('OSS Browser Plus');
   });
 
   it('非法 locale 回退 zh-CN，合法值透传', () => {

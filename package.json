@@ -1,5 +1,5 @@
 {
-  "name": "oss-browser",
+  "name": "oss-browser-plus",
   "version": "2.0.0",
   "description": "Aliyun OSS / Apsara Stack OSS desktop browser (Electron + Vue 3)",
   "license": "Apache-2.0",
@@ -34,8 +34,9 @@
     "docs:metrics": "node tools/measure-tests.mjs --write"
   },
   "build": {
-    "appId": "com.aliyun.oss-browser",
-    "productName": "oss-browser",
+    "appId": "com.aliyun.oss-browser-plus",
+    "productName": "OSS Browser Plus",
+    "executableName": "oss-browser-plus",
     "electronLanguages": [
       "zh-CN",
       "en-US",
@@ -63,7 +64,7 @@
       "target": [
         "zip"
       ],
-      "artifactName": "${productName}-${version}-win.${ext}",
+      "artifactName": "oss-browser-plus-${version}-win.${ext}",
       "icon": "custom/icon-256.png"
     },
     "mac": {
@@ -71,14 +72,14 @@
         "zip",
         "dmg"
       ],
-      "artifactName": "${productName}-${version}-mac.${ext}",
+      "artifactName": "oss-browser-plus-${version}-mac.${ext}",
       "icon": "custom/icon.icns"
     },
     "linux": {
       "target": [
         "zip"
       ],
-      "artifactName": "${productName}-${version}-linux.${ext}"
+      "artifactName": "oss-browser-plus-${version}-linux.${ext}"
     }
   },
   "engines": {

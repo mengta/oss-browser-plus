@@ -1,16 +1,9 @@
 {
-  "note": "能力基数基线（PREP-01 于 2026-11-29 按 app/preload/api-manifest.js 实测冻结）。electron 段为迁移前基数；tauri 段为 B0-009 登记 system.subscribeDragDrop / system.subscribeMigration 与 migration:state 事件后的目标基数。禁止在代码或文档中手写总数，以 tools/export-capabilities.mjs 产物为唯一口径。",
-  "electron": {
-    "domains": 11,
-    "methods": 123,
-    "exposed": 118,
-    "sync": 14,
-    "events": 3
-  },
+  "note": "Tauri-only 能力基数基线（按 app/bridge/api-manifest.js 实测冻结）。禁止在代码或文档中手写总数，以 tools/export-capabilities.mjs 产物为唯一口径。",
   "tauri": {
     "domains": 11,
-    "methods": 125,
-    "exposed": 120,
+    "methods": 126,
+    "exposed": 121,
     "sync": 14,
     "events": 4
   }

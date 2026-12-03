@@ -8,9 +8,7 @@
 //   4) 启动链路无未捕获渲染层异常，且 app-ready 标记落地
 
 const { test, expect } = require('@playwright/test');
-const { launchApp } = require('./helpers/driver.js');
-
-const IS_TAURI = process.env.E2E_DRIVER === 'tauri';
+const { launchApp } = require('./helpers/launch.js');
 
 const DOMAINS = [
   'bootstrap',
@@ -93,35 +91,6 @@ test('preload 白名单暴露 11 个域且渲染层无 Node 能力', async () =>
   expect(shape.methods.transfer).toEqual(
     expect.arrayContaining(['createUpload', 'createDownload', 'subscribe', 'unsubscribe', 'scanFolder'])
   );
-});
-
-test('BrowserWindow 安全基线：contextIsolation 开启、nodeIntegration 关闭', async () => {
-  test.skip(IS_TAURI, 'Tauri 无 Electron BrowserWindow webPreferences');
-  const prefs = await app.evaluate(async ({ BrowserWindow }) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    const web = win.webContents.getLastWebPreferences();
-    return {
-      contextIsolation: web.contextIsolation,
-      nodeIntegration: web.nodeIntegration,
-      sandbox: web.sandbox,
-      webSecurity: web.webSecurity,
-      plugins: web.plugins,
-      preload: web.preload,
-    };
-  });
-
-  expect(prefs.contextIsolation).toBe(true);
-  expect(prefs.nodeIntegration).toBe(false);
-  expect(prefs.sandbox).toBe(false);
-  expect(prefs.webSecurity).not.toBe(false);
-  // Electron 45 已从 webPreferences 快照中移除 plugins 字段：
-  // 未返回时视为「显式关闭 + 运行时已无插件通道」
-  expect([undefined, false]).toContain(prefs.plugins);
-  // Electron 45 的 getLastWebPreferences 不再暴露 preload 路径：
-  // 仅当字段可用时校验，preload 是否生效由「白名单域完整」用例兜底
-  if (prefs.preload !== undefined) {
-    expect(String(prefs.preload)).toContain('preload.js');
-  }
 });
 
 test('bootstrap 快照字段完整（应用标识/版本/平台/语言包）', async () => {

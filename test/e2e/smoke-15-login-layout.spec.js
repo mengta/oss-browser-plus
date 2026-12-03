@@ -3,7 +3,7 @@
 // 登录页左右分栏布局：品牌区/表单区语义、登录方式 tab 可访问切换、窄窗口折叠。
 // 无凭证依赖，可在本机/CI 直接运行。
 const { test, expect } = require('@playwright/test');
-const { launchApp } = require('./helpers/driver.js');
+const { launchApp } = require('./helpers/launch.js');
 const SEL = require('./helpers/selectors.js');
 
 let app;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // RT PREP-01：能力清单冻结导出（api-manifest.js → capabilities.json + capabilities.csv）
-// 用法：node tools/export-capabilities.mjs [--out <dir>] [--check] [--expect=electron|tauri]
+// 用法：node tools/export-capabilities.mjs [--out <dir>] [--check] [--expect=tauri]
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,7 +8,7 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MANIFEST_PATH = path.join(ROOT, 'app/preload/api-manifest.js');
+const MANIFEST_PATH = path.join(ROOT, 'app/bridge/api-manifest.js');
 const IPC_PATH = path.join(ROOT, 'app/renderer/services/ipc.js');
 const BASELINE_PATH = path.join(ROOT, 'tools/capability-baseline.json');
 
@@ -22,7 +22,7 @@ if (outFlagIndex >= 0) {
   if (!outDir || outDir.startsWith('--')) throw new Error('--out 缺少目录参数');
 }
 outDir = path.resolve(ROOT, outDir);
-const expectArg = (args.find((a) => a.startsWith('--expect=')) || '--expect=electron').slice(9);
+const expectArg = (args.find((a) => a.startsWith('--expect=')) || '--expect=tauri').slice(9);
 
 function loadManifest() {
   delete require.cache[require.resolve(MANIFEST_PATH)];
@@ -109,7 +109,7 @@ function build() {
   totals.events = events.length;
 
   const json = {
-    generatedFrom: 'app/preload/api-manifest.js',
+    generatedFrom: 'app/bridge/api-manifest.js',
     manifestVersion: manifest.version || '',
     totals,
     domains,

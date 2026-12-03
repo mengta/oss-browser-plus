@@ -1,9 +1,0 @@
-{
-  "version": "2.0.0",
-  "platform": "win32-x64",
-  "measuredAt": "2026-11-29",
-  "zipBytes": 145441556,
-  "distBytes": 18837495,
-  "zipArtifact": "releases/2.0.0-p6c-local-v5/oss-browser-win32-x64.zip",
-  "note": "v2.0.0 基线的 win32-x64 打包体积实测：zip 为 electron-builder 产物、dist 为构建输出目录总字节。gate-size --tauri 以 zipBytes × 0.5 作为 Tauri 产物上限；dist 上限沿用 48,447,897B。数值更新须同版本一致并留痕。"
-}

@@ -2,75 +2,77 @@
 
 > **oss-browser-plus** fork 自 [aliyun/oss-browser](https://github.com/aliyun/oss-browser)，保留上游提交记录与 Apache-2.0 许可，并在其基础上持续进行升级与优化。
 
-上游是一个基于陈旧技术栈（Electron 1.x / AngularJS 1.x / Bootstrap 3 / Gulp）的阿里云 OSS 桌面客户端。本分支的重点是：**运行时现代化、凭证安全加固、UI/UX 重建，以及可长期维护的测试与发布链路**。
+OSS Browser Plus 是阿里云 OSS / 专有云 OSS 桌面客户端。Electron 运行时已移除，当前版本基于 **Tauri 2 + Rust workspace + Vue 3 渲染层**。
 
-## fork 之后做了什么
+## 架构
 
-### 1. 运行时与架构现代化
+- **外壳**：Tauri 2（Windows WebView2 / macOS WKWebView / Linux WebKitGTK），VS Code 风格无边框窗口。
+- **Rust 后端**：`src-tauri/` workspace，包含 `oss`、`credential`、`storage`、`transfer`、`bridge`、`migrator`、`media-server`、`ram-sts`、`logging`、`mail`、`upgrade`、`updater-helper` 等 crate。
+- **渲染层**：Vue 3 + Pinia + Vue Router；CodeMirror 6、dayjs、内联 SVG 图标、`qrcode-generator`。
+- **能力契约**：`app/bridge/api-manifest.js` 是唯一来源，`tools/gen-capabilities.mjs` 生成 TypeScript bridge 与 Rust 命令注册表，`verify-allowlist` 校验三方一致。
+- **渲染层无 Node.js**：系统、OSS、凭证、传输、升级等操作全部经类型化的 `window.ossBrowser` bridge。
 
-- **Electron 升级至 45.3.2**（Chromium / Node 运行时更新；发布矩阵为 win32-x64 / darwin-x64 / linux-x64）。
-- **渲染层整体重写为 Vue 3 + Pinia + Vue Router**，AngularJS 运行时已从渲染层彻底移除（CodeMirror 6 取代 CM5、dayjs 取代 moment、内联 SVG 图标取代 Font Awesome 4、二维码改为 `qrcode-generator` + 自研 SVG）。
-- **主进程 OSS 能力去 Angular 并模块化**：原 2,125 行的 `oss2.js` 拆分为 `node/capabilities/services/oss/{index,context,client,list,object,delete,copy,acl,multipart}.js`，删除 angular-stub 与全局 `localStorage` 垫片。
-- **请求级账号上下文**（`node/lib/account-context.js`，AsyncLocalStorage）隔离凭证与请求者付费状态，支持并发操作；传输侧改为不含 secret 的 LRU 缓存。
-- **渲染层无 Node、无原始 IPC**：OSS / STS / RAM / 邮件 / 传输 / 升级能力统一经 `contextBridge` 白名单。
+## 凭证与数据
 
-### 2. 凭证与安全加固
+- AK/SK 使用系统保护的 master key 加密（Windows 凭据管理器 / macOS Keychain / Linux Secret Service）。
+- 应用数据目录：Windows 为 `%APPDATA%\oss-browser-plus`，macOS 为 `~/Library/Application Support/oss-browser-plus`，Linux 为 `$XDG_DATA_HOME/oss-browser-plus`。
+- 首次启动自动迁移旧 Electron 数据（`%APPDATA%\oss-browser`、`~/.oss-browser`）：设置、AK 历史、邮件配置、加密 DEK、传输进度/收藏。
+- 日志对 AK/SK、token、密码、Cookie、Authorization 等字段脱敏。
 
-- AK / SK 使用系统级 **safeStorage 信封加密**存储，旧明文数据无损惰性迁移。
-- 收紧 CSP（`script-src 'self'`、禁用远程插件），增加导航 / 新窗口 / webview / 权限拦截。
-- 外网地址探测下沉主进程；升级包支持清单验签，无签名时显式告警。
-- 日志对 AK/SK/token/password/cookie/authorization/Signature 脱敏；下载进度文件名脱敏。
+## UI 与真实账号适配
 
-### 3. VS Code 风格 UI/UX
-
-- **Dark+ / Light+ 双主题**、无边框自绘标题栏、状态栏、命令面板（Ctrl+Shift+P）、面包屑地址栏。
-- **登录页**：左侧品牌区 + 右侧表单卡片，AK / 授权码语义化切换；深色对比度治理；登录失败提示保留 60 秒，可选中复制，输入变化后自动消失。
-- **文件列表**：更紧凑的工具栏层级、新增「存储类型」列、直观的列表/块视图图标、虚拟滚动；上传完成后 400ms 防抖自动刷新当前目录。
-- **更稳的弹窗**：删除流程不再卡死（IPC 传纯对象，同步异常落到可关闭结果页）；复选框点击不再冒泡触发行选中。
-
-### 4. 真实账号权限适配
-
-- 只能访问**某个 Bucket / 目录**的账号：即使 `ListBuckets` 被拒（AccessDenied / Forbidden）也能登录，其他错误仍正常失败。
-- 只能访问**单个文件**的账号：预设 OSS 路径填写完整文件地址（`oss://bucket/目录/文件.txt`），通过 HeadObject 直接展示该文件，不依赖 `ListObjects`。
-
-### 5. 构建、体积与发布
-
-- 构建改为 esbuild + electron-builder，CI 固定 Node 24；推送 `v*` tag 由 `release.yml` 构建三平台并发布 GitHub Release。
-- 体积治理：渲染层/asar 收敛、locales 裁剪（zh-CN / en-US / ja）、crc64 预构建按平台裁剪；zip 不超过上一版 110%，dist 不超过固定预算。
-- CI 执行真实门禁：`pr-gate.yml`（只读 `lint:ci`、IPC 白名单、ava + Vitest、列表性能、构建冒烟）与 `release.yml` 同一套门禁。
-
-### 6. 测试与质量
-
-- **ava 96**（主进程）+ **Vitest 614 / 70 文件**（渲染层与 preload）+ **Playwright 28 用例（无凭证时 21 passed / 7 skipped）**。
-- 覆盖率门槛：statements 82 / lines 84 / branches 70 / functions 75。
-- 内置 IPC 白名单对账、行数、console、Angular 残留、测试指标漂移等守护脚本；数据记录于 [docs/metrics.md](docs/metrics.md)。
-
-## 与上游的已知差异
-
-- 旧 Angular 路由不再提供；入口页 CSP 为 `script-src 'self'`。
-- 分享邮件中的二维码使用 SVG data URL，而非 canvas JPEG。
-- 渲染层按设计不再拥有直接 Node.js 访问能力。
-
-## 下载
-
-最新版本：**v2.0.0** — 见 [Releases](https://github.com/mengta/oss-browser-plus/releases)（win32-x64 / darwin-x64 / linux-x64 zip 与 macOS dmg）。历史版本见 [all-releases.md](all-releases.md)。
+- Dark+ / Light+ 双主题、命令面板（`Ctrl+Shift+P`）、面包屑地址栏、传输面板、虚拟滚动文件列表。
+- 只有单个 Bucket / 目录权限的账号，即使 `ListBuckets` 被拒也可登录；预设 OSS 路径可填完整对象地址，通过 HeadObject 直接展示。
+- OSS V1 签名使用原始 object key 作为 `CanonicalizedResource`，URL 路径单独百分号编码；因此包含 `=`、`+`、空格、中文的目录/文件可正常下载。
+- 下载先探测 HEAD，失败时回退 `GET Range: bytes=0-0`，并透出 OSS `Code` / `RequestId`，便于定位权限或签名问题。
 
 ## 开发
 
 ```bash
-# Node.js 24
+# Node.js 24 + Rust stable（Windows 需 MSVC）
 npm ci
-npm run build          # 构建渲染层/服务端 bundle 到 dist/
-npm test               # ava（主进程）
-npm run test:renderer  # Vitest（渲染层 + preload）
-npm run test:coverage  # Vitest + 覆盖率门槛
-npm run test:all       # ava + Vitest
-npx playwright test    # E2E（依赖凭证的用例自动 skip）
 
-# 本地 Windows 打包
-npm run build:full
-npx electron-builder --win zip --x64 --publish never
+# 1) 构建前端到 dist/（Tauri 编译期嵌入）
+npm run build
+
+# 2) 启动桌面应用
+npm run dev
+# 等价：cargo run --manifest-path src-tauri/Cargo.toml -p app
+
+# 3) 本地 Windows 打包
+cd src-tauri && cargo build -p app --release
+cd .. && node tools/pack-tauri.mjs --exe=src-tauri/target/release/app.exe --target=win32-x64
 ```
+
+质量门禁：
+
+```bash
+npm run lint:ci
+npm run test:renderer        # Vitest
+npm test                     # 配置解析器（ava）
+npm run verify:allowlist     # manifest ↔ 生成的 TS/Rust
+npm run verify:capabilities  # 生成物是否最新
+npm run verify:version       # package / tauri.conf / Cargo 版本一致
+npm run gate:line
+
+# Rust
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+
+# Tauri E2E（需先构建应用；依赖凭证的用例自动 skip）
+npm run e2e
+```
+
+## 发布
+
+推送 `v*` tag 后，`.github/workflows/release.yml` 会构建 **Windows x64 / Linux x64 / macOS x64** 三个 Tauri 包并发布到 GitHub Releases：
+
+- `oss-browser-plus-<version>-win32-x64.zip`
+- `oss-browser-plus-<version>-linux-x64.zip`
+- `oss-browser-plus-<version>-darwin-x64.zip`
+
+最新版本：**v2.0.0** — 见 [Releases](https://github.com/mengta/oss-browser-plus/releases)。历史版本见 [all-releases.md](all-releases.md)。
 
 ## 许可与致谢
 

@@ -1,16 +1,14 @@
 name: PR Gate
 
-# P2（R-P2-03/R-P2-04）：PR/push 真门禁。
-# 约束：不出现 --fix / git restore / git checkout -- / git add（CI 只读校验，禁止改写工作区）；
-#      不依赖 lint-staged（Windows 回滚会卷掉未提交编辑）。
-
 on:
   pull_request:
     branches:
       - main
+      - develop
   push:
     branches:
       - main
+      - develop
 
 permissions:
   contents: read
@@ -21,152 +19,58 @@ concurrency:
 
 jobs:
   static:
-    name: Static checks (lint + IPC allowlist)
+    name: Static checks (lint + capability parity)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
+      - run: npm ci
+      - run: npm run lint:ci
+      - run: npm run verify:allowlist
+      - run: npm run verify:capabilities
+      - run: npm run verify:version
+      - run: npm run gate:line
 
-      - name: Install dependencies (npm ci)
-        shell: bash
-        run: |
-          set +e
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund 2>&1 | tee npm-lock.log
-          npm ci 2>&1 | tee npm-ci.log
-          EXIT=${PIPESTATUS[0]}
-          if [ "$EXIT" -ne 0 ]; then
-            SUMMARY=$(grep -E "npm ERR|ERESOLVE|EUSAGE|error" npm-ci.log | head -12 | paste -sd ' ' - | cut -c1-900)
-            echo "::error::npm ci failed: ${SUMMARY}"
-            exit 1
-          fi
-
-      - name: Lint (read-only, no --fix)
-        run: npm run lint:ci
-
-      - name: Verify IPC allowlist
-        run: node tools/verify-allowlist.mjs --require-all
-
-      - name: Verify Tauri parity & generated artifacts
-        run: |
-          node tools/gen-icons.mjs --check
-          node tools/gen-bootstrap.mjs --check
-          node tools/gen-capabilities.mjs --check
-          node tools/verify-allowlist.mjs --target=tauri
-          node tools/pack-tauri.mjs --dry-run
-
-      - name: Logging & size rules
-        run: |
-          node tools/count-console.mjs --fail-on-hit
-          node tools/verify-line-count.mjs --check
-
-      - name: Install Playwright Chromium (perf gate)
-        run: npx playwright install --with-deps chromium
-
-      - name: List performance gate (virtual scroll)
-        run: node tools/measure-list-perf.mjs --rows=1000 --gate
+  renderer:
+    name: Renderer unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:renderer
 
   rust:
-    name: Rust gate (fmt + clippy + test)
-    runs-on: windows-latest
-    timeout-minutes: 30
+    name: Rust format, clippy and tests
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-
-      - name: Cache cargo registry & target
-        uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
-
+      - name: Linux system deps (webkit2gtk 4.1)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - name: cargo fmt
         working-directory: src-tauri
         run: cargo fmt --all -- --check
-
       - name: cargo clippy
         working-directory: src-tauri
         run: cargo clippy --workspace --all-targets -- -D warnings
-
       - name: cargo test
         working-directory: src-tauri
         run: cargo test --workspace
-
-      - name: cargo build (release)
-        working-directory: src-tauri
-        run: cargo build --release
-
-  unit:
-    name: Unit tests (ava + Vitest)
-    needs: static
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        shell: bash
-        run: |
-          set +e
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund 2>&1 | tee npm-lock.log
-          npm ci 2>&1 | tee npm-ci.log
-          EXIT=${PIPESTATUS[0]}
-          if [ "$EXIT" -ne 0 ]; then
-            SUMMARY=$(grep -E "npm ERR|ERESOLVE|EUSAGE|error" npm-ci.log | head -12 | paste -sd ' ' - | cut -c1-900)
-            echo "::error::npm ci failed: ${SUMMARY}"
-            exit 1
-          fi
-
-      - name: ava (main process unit tests)
-        run: npm test
-
-      - name: Vitest (renderer unit tests)
-        run: npm run test:renderer
-
-  build:
-    name: Build smoke
-    needs: unit
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        shell: bash
-        run: |
-          set +e
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund 2>&1 | tee npm-lock.log
-          npm ci 2>&1 | tee npm-ci.log
-          EXIT=${PIPESTATUS[0]}
-          if [ "$EXIT" -ne 0 ]; then
-            SUMMARY=$(grep -E "npm ERR|ERESOLVE|EUSAGE|error" npm-ci.log | head -12 | paste -sd ' ' - | cut -c1-900)
-            echo "::error::npm ci failed: ${SUMMARY}"
-            exit 1
-          fi
-
-      - name: Build
-        run: npm run build

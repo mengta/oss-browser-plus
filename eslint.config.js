@@ -627,30 +627,6 @@ const testBlock = {
   },
 };
 
-// P0-22 preload 块（CommonJS + Node/Electron 宿主全局；仅追加，不改既有块语义）
-const preloadBlock = {
-  files: ['app/preload/**/*.js'],
-  languageOptions: {
-    ecmaVersion: 2022,
-    sourceType: 'commonjs',
-    globals: {
-      window: 'readonly',
-      process: 'readonly',
-      console: 'readonly',
-      URL: 'readonly',
-      fetch: 'readonly',
-      AbortController: 'readonly',
-      Buffer: 'readonly',
-      setTimeout: 'readonly',
-      clearTimeout: 'readonly',
-      module: 'readonly',
-      require: 'readonly',
-      __dirname: 'readonly',
-      __filename: 'readonly',
-      global: 'readonly',
-    },
-  },
-};
 
 // B1-05 Vue SFC 块（仅追加；既有块语义不变）
 const vueEslintParser = require('vue-eslint-parser');
@@ -695,16 +671,9 @@ const vueBlock = {
   },
 };
 
-// P2：主进程 CommonJS 块（main.js/server.js/gen.js/node/**）——此前完全未被 lint 覆盖
+// 构建/生成脚本块（CommonJS：gen.js）
 const nodeSourceBlock = {
-  files: ['main.js', 'server.js', 'gen.js', 'node/**/*.js'],
-  // 生成代码与第三方测试脚本豁免静态规则（crc64 pure-js 为 emscripten 产物，两项均登记 docs/metrics.md）
-  ignores: [
-    'node/crc64/pure-js/**',
-    'node/crc64/cpp-addon/**',
-    'node/crc64/electron-crc64-prebuild/**',
-    'node/ossstore/test/**',
-  ],
+  files: ['gen.js'],
   languageOptions: {
     ecmaVersion: 2022,
     sourceType: 'commonjs',
@@ -754,7 +723,7 @@ module.exports = [
   ignores,
   sourceBlock,
   testBlock,
-  preloadBlock,
+
   vueBlock,
   nodeSourceBlock,
   scriptsBlock,

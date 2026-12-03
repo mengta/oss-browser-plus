@@ -1,10 +1,10 @@
 {
-  "generatedFrom": "app/preload/api-manifest.js",
+  "generatedFrom": "app/bridge/api-manifest.js",
   "manifestVersion": "2026-11-24",
   "totals": {
     "domains": 11,
-    "methods": 125,
-    "exposed": 120,
+    "methods": 126,
+    "exposed": 121,
     "sync": 14,
     "events": 4
   },
@@ -40,6 +40,17 @@
           "purpose": "flv 预览与本地静态资源 URL 拼接",
           "params": "无。端口由主进程分配（7123-7126）",
           "result": "成功 { ok:true, data:number }；端口未就绪返回 UNAVAILABLE"
+        },
+        {
+          "name": "getStaticUrl",
+          "exposed": true,
+          "sync": false,
+          "timeoutMs": 8000,
+          "channel": "app:get-static-url",
+          "scope": "全局可用，只读",
+          "purpose": "flv 预览等本地静态资源拼装带签名 token 的完整 URL",
+          "params": "path:string（相对 /static，如 flv-player.html）",
+          "result": "成功 { ok:true, data:\"http://127.0.0.1:<port>/static/<path>?token=...\" }；未就绪 UNAVAILABLE"
         },
         {
           "name": "openDevTools",
@@ -428,7 +439,7 @@
           "sync": false,
           "timeoutMs": 8000,
           "channel": null,
-          "scope": "仅传输任务恢复场景，根目录固定 ~/.oss-browser",
+          "scope": "仅传输任务恢复场景，根目录固定 %APPDATA%/oss-browser-plus",
           "purpose": "恢复未完成上传/下载任务",
           "params": "name:string，仅 basename，含路径分隔符返回 INVALID_ARG",
           "result": "成功 { ok:true, data:{exists,content} }；非法参数 INVALID_ARG；读取失败 IO"

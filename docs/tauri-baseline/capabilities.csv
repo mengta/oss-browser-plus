@@ -1,6 +1,7 @@
 domain,method,exposed,sync,timeoutMs,channel,scope,purpose
 bootstrap,get,true,true,8000,,全局只读，仅首屏消费，不允许页面传入或覆盖,首屏读取应用标识、版本、定制信息、文案包、配置目录、静态服务端口与平台标识
 system,getStaticServerPort,true,false,8000,app:get-static-server-port,全局可用，只读,flv 预览与本地静态资源 URL 拼接
+system,getStaticUrl,true,false,8000,app:get-static-url,全局可用，只读,flv 预览等本地静态资源拼装带签名 token 的完整 URL
 system,openDevTools,true,false,8000,app:open-dev-tools,全局可用,设置页与应用菜单中的调试入口
 system,refreshPage,true,false,8000,app:refresh-page,全局可用,设置变更后重载界面
 system,installAndRestart,true,false,8000,app:install-restart,仅在升级流程中由升级界面调用,升级包就绪后替换并重启应用
@@ -34,7 +35,7 @@ credentials,aesGcmDecrypt,true,true,8000,,全局可用，仅凭证与 SMTP 密�
 credentials,legacyCipher,true,true,8000,,仅在 v1 兼容读写路径可用,旧格式密文写入兼容
 credentials,legacyDecipher,true,true,8000,,仅在 v1 兼容读取路径可用,旧格式密文读取兼容
 digest,sha256Hex,true,true,8000,,全局可用，纯计算,进度文件名脱敏与密文完整性校验
-storage,readProgress,true,false,8000,,仅传输任务恢复场景，根目录固定 ~/.oss-browser,恢复未完成上传/下载任务
+storage,readProgress,true,false,8000,,仅传输任务恢复场景，根目录固定 %APPDATA%/oss-browser-plus,恢复未完成上传/下载任务
 storage,writeProgress,true,false,8000,,仅传输任务场景,保存上传/下载任务进度（1000ms 防抖后调用）
 storage,listProgress,true,false,8000,,仅传输任务恢复场景,探测旧命名进度文件并迁移
 storage,renameProgress,true,false,8000,,仅传输任务迁移场景,旧命名向脱敏命名迁移

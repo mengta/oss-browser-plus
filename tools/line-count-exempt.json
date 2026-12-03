@@ -3,34 +3,10 @@
   "maxEntries": 12,
   "entries": [
     {
-      "file": "node/crc64/pure-js/crc.js",
-      "lines": 33384,
-      "batch": "P2",
-      "reason": "emscripten 生成代码（CRC64 纯 JS 兜底），不手工维护"
-    },
-{
-      "file": "node/ossstore/lib/upload-job.js",
-      "lines": 380,
-      "batch": "P6a",
-      "reason": "ossstore 既有任务实现（来源复制，不手工重构）"
-    },
-    {
-      "file": "app/preload/api-manifest.js",
+      "file": "app/bridge/api-manifest.js",
       "lines": 1023,
       "batch": "6d-未纳入",
       "reason": "Q-2 默认不纳入；本批次新增 reportError/probeUrl/isAvailableAsync 三个条目；RT B0-009 追加 subscribeDragDrop/subscribeMigration 与 migration:state 事件（1015 行）"
-    },
-    {
-      "file": "node/ossstore/lib/upload-job.js",
-      "lines": 803,
-      "batch": "不计入",
-      "reason": "ossstore 上传任务状态机，超出本批次范围"
-    },
-    {
-      "file": "node/ossstore/lib/download-job.js",
-      "lines": 765,
-      "batch": "不计入",
-      "reason": "ossstore 下载任务状态机，超出本批次范围（logger 注入 1 行 + 设置读取改造 1 行）"
     },
     {
       "file": "app/renderer/stores/transfer.js",
@@ -43,12 +19,6 @@
       "lines": 692,
       "batch": "6e-未纳入",
       "reason": "Q-2 默认不纳入（页面 composable 抽离为后续项），长期豁免；本批次新增上传完成自动刷新与单文件预设路径探测"
-    },
-    {
-      "file": "main.js",
-      "lines": 801,
-      "batch": "长期",
-      "reason": "主进程 IPC 聚合入口；本批次新增日志/端口/安全拦截/探测与错误上报链路，及 probe-url IPC 信封"
     },
     {
       "file": "node/i18n/ja-JP.js",

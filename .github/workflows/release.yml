@@ -143,6 +143,18 @@ jobs:
           echo "artifacts to publish: $count"
           find artifacts -type f -name '*.zip' -print
 
+      - name: Delete previous release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release delete "$TAG_NAME" --yes
+            echo "deleted previous release: $TAG_NAME"
+          else
+            echo "no previous release: $TAG_NAME"
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:

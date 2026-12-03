@@ -26,7 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm ci
+      - run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci
       - run: npm run lint:ci
       - run: npm run verify:allowlist
       - run: npm run verify:capabilities
@@ -41,7 +43,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm ci
+      - run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci
       - run: npm run build
       - run: npm run test:renderer
 
@@ -53,7 +57,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm ci
+      - run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci
       - run: npm run build
       - uses: dtolnay/rust-toolchain@stable
         with:

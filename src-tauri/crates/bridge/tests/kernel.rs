@@ -50,7 +50,10 @@ fn invalid_arguments_are_rejected() {
             .code(),
         "BAD_VERSION"
     );
+    #[cfg(windows)]
     assert!(validate::require_absolute_no_traversal("path", "C:\\Users\\fixture\\a.txt").is_ok());
+    #[cfg(not(windows))]
+    assert!(validate::require_absolute_no_traversal("path", "/tmp/fixture/a.txt").is_ok());
 }
 
 #[test]

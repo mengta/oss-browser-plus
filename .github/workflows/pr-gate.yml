@@ -78,5 +78,15 @@ jobs:
         working-directory: src-tauri
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: cargo test
+        shell: bash
         working-directory: src-tauri
-        run: cargo test --workspace -- --test-threads=1
+        run: |
+          set +e
+          cargo test --workspace -- --test-threads=1 2>&1 | tee rust-test.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            grep -E "FAILED|panicked|test result:|error\\[|Error:" rust-test.log | tail -30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$code"
+          fi

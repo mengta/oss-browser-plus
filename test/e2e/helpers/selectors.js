@@ -10,7 +10,7 @@ module.exports = {
   // 窗口/品牌（1.21.9 起登录标题移除：品牌区仅保留 logo，中文应用名落在 title 上）
   navbarBrand: '[data-testid="topbar-brand"]',
   brandLogo: '[data-testid="topbar-brand"] img.brand-logo',
-  navbarBrandText: 'OSS浏览器',
+  navbarBrandText: 'OSS Browser Plus',
 
   // 登录/顶栏（B1/B4-01 起由 Vue 承载）
   loginId: '[data-testid="login-id"]',

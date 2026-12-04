@@ -25,9 +25,14 @@ test.afterEach(async () => {
   if (app) await app.close();
 });
 
+async function selectProvider(providerId) {
+  await page.locator(SEL.loginProviderTrigger).click();
+  await page.locator(SEL.loginProviderOption + `[data-value="${providerId}"]`).click();
+}
+
 async function loginWithProvider(providerId, cred) {
   await page.waitForSelector(SEL.loginProviderSelect, { timeout: 30000 });
-  await page.locator(SEL.loginProviderSelect).selectOption(providerId);
+  await selectProvider(providerId);
   await page.fill(SEL.loginId, cred.ak);
   await page.fill(SEL.loginSecret, cred.sk);
   await page.locator(SEL.loginRegion).selectOption(cred.region);

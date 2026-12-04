@@ -23,6 +23,8 @@ module.exports = {
   loginStatus: '[data-testid="login-status"]',
   loginProvider: '[data-testid="login-provider"]',
   loginProviderSelect: '[data-testid="login-provider-select"]',
+  loginProviderTrigger: '[data-testid="login-provider-trigger"]',
+  loginProviderOption: '[data-testid="login-provider-option"]',
 
   loginRegion: '[data-testid="login-region"]',
   loginStoken: '[data-testid="login-stoken"]',

@@ -28,6 +28,11 @@ async function selectedProviderLabel() {
     .evaluate((el) => (el.options[el.selectedIndex] || {}).textContent || '');
 }
 
+async function selectProvider(id) {
+  await page.locator(SEL.loginProviderTrigger).click();
+  await page.locator(SEL.loginProviderOption + `[data-value="${id}"]`).click();
+}
+
 test('默认阿里云：Provider 选择器与 AK 字段保持不变', async () => {
   await waitLogin();
   await expect(page.locator(SEL.loginProviderSelect)).toHaveValue('aliyun_oss');
@@ -46,9 +51,22 @@ test('默认阿里云：Provider 选择器与 AK 字段保持不变', async () =
   await expect(page.locator(SEL.loginTabToken)).toHaveCount(1);
 });
 
+test('下拉展开项展示三家品牌图标', async () => {
+  await waitLogin();
+  await page.locator(SEL.loginProviderTrigger).click();
+  const options = page.locator(SEL.loginProviderOption);
+  await expect(options).toHaveCount(3);
+  const srcs = (
+    await options.locator('img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src')))
+  ).join(' ');
+  expect(srcs).toContain('icons/aliyun.svg');
+  expect(srcs).toContain('icons/tencentCloud.svg');
+  expect(srcs).toContain('icons/amazon.svg');
+});
+
 test('切换腾讯云 COS：字段、区域（含海外）、端点模式与能力入口按能力变化', async () => {
   await waitLogin();
-  await page.locator(SEL.loginProviderSelect).selectOption('tencent_cos');
+  await selectProvider('tencent_cos');
   expect(await selectedProviderLabel()).toContain('腾讯云');
   await expect(page.locator(SEL.loginId).locator('xpath=ancestor::div[1]')).toContainText(
     'SecretId'
@@ -77,7 +95,7 @@ test('切换腾讯云 COS：字段、区域（含海外）、端点模式与能�
 
 test('切换 Amazon S3：Access Key ID、临时凭证、加速与海外区域可用', async () => {
   await waitLogin();
-  await page.locator(SEL.loginProviderSelect).selectOption('aws_s3');
+  await selectProvider('aws_s3');
   expect(await selectedProviderLabel()).toContain('Amazon S3');
   await expect(page.locator(SEL.loginId).locator('xpath=ancestor::div[1]')).toContainText(
     'Access Key ID'
@@ -96,7 +114,7 @@ test('切换 Amazon S3：Access Key ID、临时凭证、加速与海外区域可
 
 test('返回登录页沿用上次服务商偏好', async () => {
   await waitLogin();
-  await page.locator(SEL.loginProviderSelect).selectOption('aws_s3');
+  await selectProvider('aws_s3');
   await page.reload();
   await waitLogin();
   await expect(page.locator(SEL.loginProviderSelect)).toHaveValue('aws_s3');

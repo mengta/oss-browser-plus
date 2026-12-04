@@ -3,7 +3,9 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import LoginPage from '@renderer/pages/LoginPage.vue';
+import ProviderSelect from '@renderer/components/business/auth/ProviderSelect.vue';
 import { createRendererI18n } from '@renderer/i18n/index.js';
+import { listProviders } from '@renderer/services/providers.js';
 
 function makeRouter() {
   return createRouter({
@@ -95,5 +97,52 @@ describe('LoginPage multi provider', () => {
       .findAll('[data-testid="login-endpoint-type"] option')
       .map((option) => option.element.value);
     expect(endpointModes).toEqual(['default', 'customize']);
+  });
+});
+// 服务商下拉：收起态与展开项都必须显示品牌图标（原生 select 的 option 无法渲染图标）。
+describe('ProviderSelect 下拉展开项品牌图标', () => {
+  function mountSelect(modelValue = 'aliyun_oss') {
+    return mount(ProviderSelect, {
+      props: { modelValue, providers: listProviders() },
+      global: { plugins: [createRendererI18n('zh-CN')] },
+    });
+  }
+
+  it('收起态展示当前服务商图标与名称，并保留原生 select 语义', () => {
+    const wrapper = mountSelect();
+    const trigger = wrapper.find('[data-testid="login-provider-trigger"]');
+    expect(trigger.text()).toContain('阿里云');
+    expect(trigger.find('img').attributes('src')).toContain('icons/aliyun.svg');
+
+    const native = wrapper.find('[data-testid="login-provider-select"]');
+    expect(native.element.value).toBe('aliyun_oss');
+    expect(native.element.options[native.element.selectedIndex].textContent).toContain('阿里云');
+    expect(native.attributes('style')).toContain('icons/aliyun.svg');
+  });
+
+  it('展开后三个选项均带品牌图标', async () => {
+    const wrapper = mountSelect();
+    expect(wrapper.find('[data-testid="login-provider-options"]').exists()).toBe(false);
+
+    await wrapper.find('[data-testid="login-provider-trigger"]').trigger('click');
+    const options = wrapper.findAll('[data-testid="login-provider-option"]');
+    expect(options.length).toBe(3);
+    const srcs = options.map((option) => option.find('img').attributes('src')).join(' ');
+    expect(srcs).toContain('icons/aliyun.svg');
+    expect(srcs).toContain('icons/tencentCloud.svg');
+    expect(srcs).toContain('icons/amazon.svg');
+  });
+
+  it('点击选项触发 v-model 与 change 并关闭列表', async () => {
+    const wrapper = mountSelect();
+    await wrapper.find('[data-testid="login-provider-trigger"]').trigger('click');
+    await wrapper
+      .find('[data-testid="login-provider-option"][data-value="tencent_cos"]')
+      .trigger('click');
+    await flushPromises();
+
+    expect(wrapper.emitted('update:modelValue')[0]).toEqual(['tencent_cos']);
+    expect(wrapper.emitted('change')[0]).toEqual(['tencent_cos']);
+    expect(wrapper.find('[data-testid="login-provider-options"]').exists()).toBe(false);
   });
 });

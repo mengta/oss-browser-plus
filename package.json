@@ -14,7 +14,7 @@
     "watch": "node build.mjs --watch",
     "dev": "npm run build && cargo run --manifest-path src-tauri/Cargo.toml -p app",
     "test": "ava",
-    "test:renderer": "vitest run",
+    "test:renderer": "vitest run --no-file-parallelism",
     "test:coverage": "vitest run --coverage --no-file-parallelism",
     "test:all": "npm test && npm run test:renderer",
     "e2e": "playwright test",

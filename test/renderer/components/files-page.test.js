@@ -237,6 +237,7 @@ describe('FilesPage：登录态守卫与骨架', () => {
     });
     await flushPromises();
     const files = useFilesStore();
+    await vi.waitFor(() => expect(files.bucket).toBe('granted-b'), { timeout: 2000 });
     expect(files.bucket).toBe('granted-b');
     expect(files.prefix).toBe('root/');
     expect(wrapper.find('[data-testid="files-page"]').exists()).toBe(true);
@@ -398,6 +399,7 @@ describe('预设 OSS 路径指向单个文件', () => {
     });
     const files = useFilesStore();
     await flushPromises();
+    await vi.waitFor(() => expect(files.singleFile).toBeTruthy(), { timeout: 2000 });
 
     const call = checkFileExists.mock.calls[0];
     expect(call.slice(1)).toEqual(['oss-cn-hangzhou', 'bucket-a', 'only/a.txt']);

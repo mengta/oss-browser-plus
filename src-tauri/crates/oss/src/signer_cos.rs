@@ -42,7 +42,6 @@ fn sorted_query(query: &BTreeMap<String, String>) -> String {
         .join("&")
 }
 
-
 fn signed_headers(headers: &BTreeMap<String, String>, host: &str) -> Vec<(String, String)> {
     let mut pairs: Vec<(String, String)> = headers
         .iter()
@@ -81,7 +80,10 @@ fn authorization(
     sign_time: &str,
     key_time: &str,
 ) -> String {
-    let sign_key = hmac_sha1_hex(credentials.access_key_secret.as_bytes(), key_time.as_bytes());
+    let sign_key = hmac_sha1_hex(
+        credentials.access_key_secret.as_bytes(),
+        key_time.as_bytes(),
+    );
     let http_string = format!(
         "{}\n{}\n{}\n{}\n",
         method.to_ascii_lowercase(),
@@ -145,7 +147,9 @@ impl RequestSigner for SignerCos {
             &key_time,
         );
         let mut output = SignOutput::default();
-        output.headers.insert("Authorization".to_string(), auth.clone());
+        output
+            .headers
+            .insert("Authorization".to_string(), auth.clone());
         output.authorization = Some(auth);
         Ok(output)
     }

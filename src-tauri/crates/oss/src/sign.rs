@@ -43,12 +43,19 @@ impl OssClient {
 
         if !self.provider().is_aliyun() {
             let path = build_path(self.endpoint(), Some(&object_key));
-            let scheme = if self.endpoint().secure { "https" } else { "http" };
+            let scheme = if self.endpoint().secure {
+                "https"
+            } else {
+                "http"
+            };
             let region = self
                 .endpoint()
                 .region
                 .clone()
-                .or_else(|| self.provider().region_from_endpoint(&self.endpoint().endpoint))
+                .or_else(|| {
+                    self.provider()
+                        .region_from_endpoint(&self.endpoint().endpoint)
+                })
                 .unwrap_or_else(|| self.provider().default_region().to_string());
             let request_host = host(self.endpoint());
             let query = BTreeMap::new();

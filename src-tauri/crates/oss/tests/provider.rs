@@ -3,10 +3,17 @@ use oss::provider::ProviderKind;
 #[test]
 fn provider_ids_and_defaults() {
     assert_eq!(ProviderKind::default(), ProviderKind::AliyunOss);
-    for provider in [ProviderKind::AliyunOss, ProviderKind::TencentCos, ProviderKind::AwsS3] {
+    for provider in [
+        ProviderKind::AliyunOss,
+        ProviderKind::TencentCos,
+        ProviderKind::AwsS3,
+    ] {
         assert_eq!(ProviderKind::from_id(provider.id()).unwrap(), provider);
     }
-    assert_eq!(ProviderKind::from_id("cos").unwrap(), ProviderKind::TencentCos);
+    assert_eq!(
+        ProviderKind::from_id("cos").unwrap(),
+        ProviderKind::TencentCos
+    );
     assert_eq!(ProviderKind::from_id("s3").unwrap(), ProviderKind::AwsS3);
     assert_eq!(
         ProviderKind::from_id("unknown").unwrap_err().code(),

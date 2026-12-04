@@ -28,7 +28,12 @@ pub struct ProviderCapabilities {
 
 impl ProviderKind {
     pub fn from_id(id: &str) -> Result<Self, AppError> {
-        match id.trim().to_ascii_lowercase().replace(['-', ' '], "_").as_str() {
+        match id
+            .trim()
+            .to_ascii_lowercase()
+            .replace(['-', ' '], "_")
+            .as_str()
+        {
             "" | "aliyun_oss" | "aliyun" | "oss" | "alibaba" => Ok(Self::AliyunOss),
             "tencent_cos" | "tencent" | "cos" => Ok(Self::TencentCos),
             "aws_s3" | "aws" | "s3" | "amazon" | "amazon_s3" => Ok(Self::AwsS3),
@@ -291,7 +296,11 @@ mod tests {
 
     #[test]
     fn provider_ids_round_trip() {
-        for provider in [ProviderKind::AliyunOss, ProviderKind::TencentCos, ProviderKind::AwsS3] {
+        for provider in [
+            ProviderKind::AliyunOss,
+            ProviderKind::TencentCos,
+            ProviderKind::AwsS3,
+        ] {
             assert_eq!(ProviderKind::from_id(provider.id()).unwrap(), provider);
         }
         assert_eq!(ProviderKind::default(), ProviderKind::AliyunOss);

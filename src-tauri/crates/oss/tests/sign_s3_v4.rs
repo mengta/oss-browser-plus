@@ -27,7 +27,10 @@ fn s3_sigv4_signs_content_hash_and_signed_headers() {
             },
         )
         .unwrap();
-    assert_eq!(output.headers.get("x-amz-content-sha256").unwrap(), EMPTY_SHA256);
+    assert_eq!(
+        output.headers.get("x-amz-content-sha256").unwrap(),
+        EMPTY_SHA256
+    );
     let date = output.headers.get("x-amz-date").unwrap();
     assert_eq!(date.len(), 16);
     assert!(date.ends_with('Z'));
@@ -59,10 +62,16 @@ fn s3_sigv4_includes_security_token_for_sts() {
             },
         )
         .unwrap();
-    assert_eq!(output.headers.get("x-amz-security-token").unwrap(), "session-token");
+    assert_eq!(
+        output.headers.get("x-amz-security-token").unwrap(),
+        "session-token"
+    );
     let auth = output.headers.get("Authorization").unwrap();
     assert!(auth.contains("x-amz-security-token"));
-    assert_ne!(output.headers.get("x-amz-content-sha256").unwrap(), EMPTY_SHA256);
+    assert_ne!(
+        output.headers.get("x-amz-content-sha256").unwrap(),
+        EMPTY_SHA256
+    );
 }
 
 #[test]

@@ -106,13 +106,13 @@ async fn list_files_omits_marker_for_first_page() {
 async fn list_files_omits_empty_prefix_parameter() {
     let server = MockServer::start();
     let mock = server.mock(|when, then| {
-        when.method(GET).path("/demo-bucket").matches(
-            |req: &HttpMockRequest| {
+        when.method(GET)
+            .path("/demo-bucket")
+            .matches(|req: &HttpMockRequest| {
                 req.query_params
                     .as_ref()
                     .is_none_or(|params| params.iter().all(|(name, _)| name != "prefix"))
-            },
-        );
+            });
         then.status(200)
             .body("<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>");
     });

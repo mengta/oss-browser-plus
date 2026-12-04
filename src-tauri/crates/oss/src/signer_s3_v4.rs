@@ -33,7 +33,11 @@ fn now_secs() -> Result<u64, AppError> {
 
 fn civil_from_days(days: i64) -> (i64, u32, u32) {
     let z = days + 719468;
-    let era = if z >= 0 { z / 146097 } else { (z - 146096) / 146097 };
+    let era = if z >= 0 {
+        z / 146097
+    } else {
+        (z - 146096) / 146097
+    };
     let doe = z - era * 146097;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
     let mut year = yoe + era * 400;
@@ -207,7 +211,10 @@ impl RequestSigner for SignerS3V4 {
         };
         let scope = format!("{date_stamp}/{region}/s3/aws4_request");
         let mut params = ctx.query.clone();
-        params.insert("X-Amz-Algorithm".to_string(), "AWS4-HMAC-SHA256".to_string());
+        params.insert(
+            "X-Amz-Algorithm".to_string(),
+            "AWS4-HMAC-SHA256".to_string(),
+        );
         params.insert(
             "X-Amz-Credential".to_string(),
             format!("{}/{}", credentials.access_key_id, scope),

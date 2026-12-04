@@ -46,12 +46,15 @@ fn parse_auth(args: &[Value]) -> Result<Auth, AppError> {
         .rev()
         .find(|item| item.get("accessKeyId").is_some())
         .ok_or_else(|| AppError::InvalidArg("accessKeyId is required".to_string()))?;
-    let provider = ProviderKind::from_id(text(value, "provider").as_deref().unwrap_or("aliyun_oss"))?;
+    let provider =
+        ProviderKind::from_id(text(value, "provider").as_deref().unwrap_or("aliyun_oss"))?;
     let accelerate = value
         .get("accelerate")
         .map(|flag| match flag {
             Value::Bool(flag) => *flag,
-            Value::String(text) => text.eq_ignore_ascii_case("YES") || text.eq_ignore_ascii_case("true"),
+            Value::String(text) => {
+                text.eq_ignore_ascii_case("YES") || text.eq_ignore_ascii_case("true")
+            }
             _ => false,
         })
         .unwrap_or(false);
@@ -112,8 +115,15 @@ fn build_client(auth: &Auth) -> Result<OssClient, AppError> {
     let raw = auth
         .endpoint
         .clone()
-        .or_else(|| auth.region.as_deref().map(|region| region_endpoint(auth.provider, region)))
-        .unwrap_or_else(|| auth.provider.control_endpoint(auth.provider.default_region()));
+        .or_else(|| {
+            auth.region
+                .as_deref()
+                .map(|region| region_endpoint(auth.provider, region))
+        })
+        .unwrap_or_else(|| {
+            auth.provider
+                .control_endpoint(auth.provider.default_region())
+        });
     let host = raw
         .trim()
         .trim_start_matches("https://")

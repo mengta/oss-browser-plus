@@ -15,9 +15,7 @@ const EC_CODE_HEADERS: [&str; 2] = ["x-oss-ec", "x-cos-ec"];
 const HOST_ID_HEADERS: [&str; 2] = ["x-oss-host-id", "x-cos-host-id"];
 
 fn first_header(headers: &BTreeMap<String, String>, names: &[&str]) -> Option<String> {
-    names
-        .iter()
-        .find_map(|name| headers.get(*name).cloned())
+    names.iter().find_map(|name| headers.get(*name).cloned())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

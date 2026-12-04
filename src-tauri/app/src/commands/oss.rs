@@ -109,7 +109,9 @@ fn pick_account(args: &[Value]) -> Result<AccountArgs, AppError> {
         .get("accelerate")
         .map(|flag| match flag {
             Value::Bool(flag) => *flag,
-            Value::String(text) => text.eq_ignore_ascii_case("YES") || text.eq_ignore_ascii_case("true"),
+            Value::String(text) => {
+                text.eq_ignore_ascii_case("YES") || text.eq_ignore_ascii_case("true")
+            }
             _ => false,
         })
         .unwrap_or(false);
@@ -1245,7 +1247,10 @@ mod pick_account_tests {
             "requestpaystatus":"YES"
         })];
         let account = pick_account(&args).unwrap();
-        assert_eq!(validate_account(&account).unwrap_err().code(), "UNSUPPORTED");
+        assert_eq!(
+            validate_account(&account).unwrap_err().code(),
+            "UNSUPPORTED"
+        );
     }
 
     #[test]

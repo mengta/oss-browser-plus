@@ -44,10 +44,7 @@ fn cos_signature_includes_query_and_security_token_header() {
     let mut query = BTreeMap::new();
     query.insert("uploads".to_string(), String::new());
     let mut headers = BTreeMap::new();
-    headers.insert(
-        "x-cos-security-token".to_string(),
-        "sts-token".to_string(),
-    );
+    headers.insert("x-cos-security-token".to_string(), "sts-token".to_string());
     let output = signer_for(ProviderKind::TencentCos)
         .sign(
             &OssCredentials::new("AK", "SK").with_security_token("sts-token"),

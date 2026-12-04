@@ -184,7 +184,10 @@ impl OssClient {
             );
         }
         if let Some(token) = &self.credentials.security_token {
-            all_headers.insert(self.provider.security_token_header().to_string(), token.clone());
+            all_headers.insert(
+                self.provider.security_token_header().to_string(),
+                token.clone(),
+            );
         }
         if self.http.config().request_payer {
             if let Some(header) = self.provider.request_payer_header() {
@@ -194,7 +197,11 @@ impl OssClient {
 
         let request_host = host(&self.endpoint);
         let path = build_path(&self.endpoint, key);
-        let scheme = if self.endpoint.secure { "https" } else { "http" };
+        let scheme = if self.endpoint.secure {
+            "https"
+        } else {
+            "http"
+        };
         let region = self
             .endpoint
             .region

@@ -49,9 +49,18 @@ impl OssClient {
 
     pub async fn update_bucket_acl(&self, bucket: &str, acl: &str) -> Result<(), AppError> {
         validate_acl(acl)?;
+        if !self.provider().capabilities().bucket_acl {
+            return Err(AppError::Unsupported(
+                "bucket ACL is not supported by this provider".to_string(),
+            ));
+        }
+        let acl_header = self
+            .provider()
+            .acl_header()
+            .ok_or_else(|| AppError::Unsupported("ACL is not supported".to_string()))?;
         let client = self.for_bucket(bucket);
         let mut headers = BTreeMap::new();
-        headers.insert(ACL_HEADER.to_string(), acl.to_string());
+        headers.insert(acl_header.to_string(), acl.to_string());
         let response = client
             .request("PUT", None, &acl_subresource(), headers, Some(Vec::new()))
             .await?;
@@ -74,9 +83,18 @@ impl OssClient {
         acl: &str,
     ) -> Result<(), AppError> {
         validate_acl(acl)?;
+        if !self.provider().capabilities().object_acl {
+            return Err(AppError::Unsupported(
+                "object ACL is not supported by this provider".to_string(),
+            ));
+        }
+        let acl_header = self
+            .provider()
+            .acl_header()
+            .ok_or_else(|| AppError::Unsupported("ACL is not supported".to_string()))?;
         let client = self.for_bucket(bucket);
         let mut headers = BTreeMap::new();
-        headers.insert(ACL_HEADER.to_string(), acl.to_string());
+        headers.insert(acl_header.to_string(), acl.to_string());
         let response = client
             .request(
                 "PUT",

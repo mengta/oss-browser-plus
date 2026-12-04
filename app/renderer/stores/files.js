@@ -7,6 +7,30 @@ import { ossClient } from '../services/oss-client.js';
 import { useToastStore } from './toast.js';
 import { t } from '../i18n/index.js';
 
+// 归一化用户可见错误：权限/不存在/参数/网络四类走本地化文案，其余保留 code+message。
+export function localizedErrorText(err, translate = t) {
+  const code = String((err && err.code) || 'Error');
+  const message = String((err && err.message) || err || '');
+  const text = code + ' ' + message;
+  if (code === 'NO_PERMISSION' || /AccessDenied|Forbidden|not authorized|没有权限|forbidden/i.test(message)) {
+    return translate('files.error.noPermission');
+  }
+  if (/NoSuchBucket|NoSuchKey|NotFound|HTTP 404|\b404\b/i.test(text)) {
+    return translate('files.error.notFound');
+  }
+  if (/InvalidArgument|Invalid Argument|HTTP 400|\b400\b/i.test(text)) {
+    return translate('files.error.invalidArgument');
+  }
+  if (
+    code === 'NETWORK' ||
+    code === 'TIMEOUT' ||
+    /network error|timeout|timed out|HTTP (408|429|5\d\d)/i.test(text)
+  ) {
+    return translate('files.error.network');
+  }
+  return code + ': ' + message;
+}
+
 const VIEW_LS_KEY = 'is-list-view';
 
 function parseOssAddress(addr) {
@@ -171,10 +195,7 @@ export const useFilesStore = defineStore('files', {
     notifyError(err) {
       const code = (err && err.code) || 'Error';
       const message = (err && err.message) || String(err || '');
-      const denied =
-        code === 'NO_PERMISSION' ||
-        /AccessDenied|Forbidden|not authorized|没有权限|forbidden/i.test(message);
-      const text = denied ? t('files.error.noPermission') : code + ': ' + message;
+      const text = localizedErrorText(err);
       try {
         useToastStore().push(text, 'danger', 60000);
       } catch (e) {
@@ -310,10 +331,30 @@ export const useFilesStore = defineStore('files', {
     },
 
     // ---------- 导航 ----------
+    // 回到 bucket 列表（账号具备 ListBuckets 权限时，地址栏上一级可用）
+    backToBuckets() {
+      this.bucket = '';
+      this.prefix = '';
+      this.singleFile = null;
+      this.items = [];
+      this.marker = null;
+      this.searchKeyword = '';
+      this.bucketSelected = null;
+      this.lastSelectedIndex = null;
+      this.clearSelection();
+      if (!this.bucketsLoaded) {
+        return this.loadBuckets();
+      }
+      return Promise.resolve(this.buckets);
+    },
+
     async navigate(address) {
       const parsed = parseOssAddress(address);
-      if (!parsed || !parsed.bucket) {
+      if (!parsed) {
         return null;
+      }
+      if (!parsed.bucket) {
+        return this.backToBuckets();
       }
       if (this.singleFile && this.singleFile.path !== parsed.key) {
         this.singleFile = null;

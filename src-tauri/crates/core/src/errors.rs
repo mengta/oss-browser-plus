@@ -17,6 +17,7 @@ pub const INVALID_ACCESS_KEY_ID: &str = "InvalidAccessKeyId";
 pub const CONFLICT: &str = "CONFLICT";
 pub const LIMIT_EXCEEDED: &str = "LIMIT_EXCEEDED";
 pub const NO_PERMISSION: &str = "NO_PERMISSION";
+pub const UNSUPPORTED: &str = "UNSUPPORTED";
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum AppError {
@@ -54,6 +55,8 @@ pub enum AppError {
     LimitExceeded(String),
     #[error("no permission: {0}")]
     NoPermission(String),
+    #[error("unsupported: {0}")]
+    Unsupported(String),
 }
 
 impl AppError {
@@ -76,6 +79,7 @@ impl AppError {
             AppError::Conflict(_) => CONFLICT,
             AppError::LimitExceeded(_) => LIMIT_EXCEEDED,
             AppError::NoPermission(_) => NO_PERMISSION,
+            AppError::Unsupported(_) => UNSUPPORTED,
         }
     }
 

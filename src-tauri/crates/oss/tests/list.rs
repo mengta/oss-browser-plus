@@ -103,6 +103,29 @@ async fn list_files_omits_marker_for_first_page() {
 }
 
 #[tokio::test]
+async fn list_files_omits_empty_prefix_parameter() {
+    let server = MockServer::start();
+    let mock = server.mock(|when, then| {
+        when.method(GET).path("/demo-bucket").matches(
+            |req: &HttpMockRequest| {
+                req.query_params
+                    .as_ref()
+                    .is_none_or(|params| params.iter().all(|(name, _)| name != "prefix"))
+            },
+        );
+        then.status(200)
+            .body("<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>");
+    });
+
+    let result = client_for(&server)
+        .list_files("demo-bucket", "", "", DEFAULT_MAX_KEYS)
+        .await
+        .unwrap();
+    assert!(!result.truncated);
+    assert_eq!(mock.hits(), 1);
+}
+
+#[tokio::test]
 async fn list_files_maps_forbidden_to_no_permission() {
     let server = MockServer::start();
     server.mock(|when, then| {

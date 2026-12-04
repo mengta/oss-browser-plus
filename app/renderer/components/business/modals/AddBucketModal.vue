@@ -11,6 +11,7 @@
           :placeholder="t('bucket.name')"
           spellcheck="false"
         />
+        <p v-if="bucketHint" class="abhint" data-testid="add-bucket-hint">{{ bucketHint }}</p>
       </div>
       <div v-if="showRegion" class="form-group">
         <label>{{ t('region') }}</label>
@@ -52,38 +53,50 @@ import BaseModal from '../../base/BaseModal.vue';
 import { ossClient } from '../../../services/oss-client.js';
 import { useToastStore } from '../../../stores/toast.js';
 import { useUiStore } from '../../../stores/ui.js';
-import { BUCKET_ACL, REGIONS, getStorageClasses } from '../../../services/const-data.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { getProvider, resolveProviderId, providerRegions } from '../../../services/providers.js';
+import { BUCKET_ACL, getStorageClasses } from '../../../services/const-data.js';
 
-const NAME_REG = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;
+const OSS_NAME_REG = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;
+const COS_NAME_REG = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]-\d+$/;
 
 const emit = defineEmits(['close']);
 const { t } = useI18n();
 const toast = useToastStore();
 const ui = useUiStore();
+const auth = useAuthStore();
 
-const regions = REGIONS;
+const providerId = computed(() => resolveProviderId(auth.info && auth.info.provider));
+const provider = computed(() => getProvider(providerId.value));
+const regions = computed(() => providerRegions(providerId.value));
 const bucketAcl = BUCKET_ACL;
 // 等价 showRegion：customize/privateLink 场景隐藏区域选择（默认显示）
 const showRegion = ref(true);
 
 const item = ref({
   name: '',
-  region: regions[0].id,
+  region: provider.value.defaultRegion || (regions.value[0] && regions.value[0].id) || '',
   acl: bucketAcl[0].acl,
-  storageClass: 'Standard',
+  storageClass: (regions.value[0] && regions.value[0].storageClasses[0].value) || 'Standard',
 });
 
 const storageClasses = computed(() => {
-  const r = regions.find((x) => x.id === item.value.region);
+  const r = regions.value.find((x) => x.id === item.value.region);
   return (r && r.storageClasses) || getStorageClasses(1);
 });
 
+const bucketHint = computed(() => {
+  const naming = provider.value.bucketNaming || {};
+  return naming.hintKey ? t(naming.hintKey) : '';
+});
+
 function regionLabel(r) {
-  return t('region.' + r.id) || r.label;
+  if (r && r.label) return r.label;
+  return t('region.' + (r && r.id));
 }
 
 function onRegionChange() {
-  item.value.storageClass = 'Standard';
+  item.value.storageClass = (storageClasses.value[0] && storageClasses.value[0].value) || 'Standard';
 }
 
 function onAclChange() {
@@ -98,7 +111,8 @@ function onCancel() {
 }
 
 function onSubmit() {
-  if (!NAME_REG.test(item.value.name || '')) {
+  const nameReg = providerId.value === 'tencent_cos' ? COS_NAME_REG : OSS_NAME_REG;
+  if (!nameReg.test(item.value.name || '')) {
     toast.push(t('bucket.add.name.invalid'), 'danger', 3000);
     return;
   }
@@ -117,6 +131,11 @@ function onSubmit() {
   flex-direction: column;
   gap: 10px;
   min-width: 360px;
+}
+.abhint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--vsc-fg-muted);
 }
 .form-group {
   display: flex;

@@ -72,7 +72,7 @@ npm run e2e
 - `oss-browser-plus-<version>-linux-x64.zip`
 - `oss-browser-plus-<version>-darwin-x64.zip`
 
-最新版本：**v2.0.0** — 见 [Releases](https://github.com/mengta/oss-browser-plus/releases)。历史版本见 [all-releases.md](all-releases.md)。
+最新版本：**v2.0.1** — 见 [Releases](https://github.com/mengta/oss-browser-plus/releases)。历史版本见 [all-releases.md](all-releases.md)。
 
 ## 许可与致谢
 

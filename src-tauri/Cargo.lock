@@ -84,7 +84,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "app"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "base64 0.22.1",
  "bridge",
@@ -592,7 +592,7 @@ dependencies = [
 
 [[package]]
 name = "bridge"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "osb-core",
  "serde",
@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "credential"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -2914,7 +2914,7 @@ dependencies = [
 
 [[package]]
 name = "logging"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "tracing",
  "tracing-subscriber",
@@ -2928,7 +2928,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "mail"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "osb-core",
  "serde",
@@ -2984,7 +2984,7 @@ dependencies = [
 
 [[package]]
 name = "media-server"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "axum",
  "http-body-util",
@@ -3011,7 +3011,7 @@ dependencies = [
 
 [[package]]
 name = "migrator"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "credential",
  "osb-core",
@@ -3436,7 +3436,7 @@ dependencies = [
 
 [[package]]
 name = "osb-core"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3445,7 +3445,7 @@ dependencies = [
 
 [[package]]
 name = "oss"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "base64 0.22.1",
  "hmac",
@@ -3457,6 +3457,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha1",
+ "sha2 0.10.9",
  "tokio",
 ]
 
@@ -3950,7 +3951,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "ram-sts"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.2.17",
@@ -4805,7 +4806,7 @@ checksum = "ff7589a1859b09232522bb9edf076ca7fcf14ded96685d3fa629db73023ffbb7"
 
 [[package]]
 name = "storage"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "credential",
  "osb-core",
@@ -5757,7 +5758,7 @@ dependencies = [
 
 [[package]]
 name = "transfer"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "httpmock",
  "osb-core",
@@ -5865,11 +5866,11 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "updater-helper"
-version = "2.0.0"
+version = "2.0.1"
 
 [[package]]
 name = "upgrade"
-version = "2.0.0"
+version = "2.0.1"
 
 [[package]]
 name = "url"

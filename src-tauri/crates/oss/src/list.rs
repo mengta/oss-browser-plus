@@ -146,7 +146,11 @@ impl OssClient {
     ) -> Result<ListResult, AppError> {
         let client = self.for_bucket(bucket);
         let mut query = BTreeMap::new();
-        query.insert("prefix".to_string(), prefix.to_string());
+        // 空 prefix 不发送：避免部分服务商（COS）对无值 query 参数返回 InvalidArgument。
+        // 省略 prefix 与传空前缀在 OSS/COS/S3 语义上等价。
+        if !prefix.is_empty() {
+            query.insert("prefix".to_string(), prefix.to_string());
+        }
         query.insert("delimiter".to_string(), DELIMITER.to_string());
         query.insert("max-keys".to_string(), max_keys.clamp(1, 1000).to_string());
         if !marker.is_empty() {

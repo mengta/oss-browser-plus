@@ -75,7 +75,7 @@
 <script setup>
 // B3-02：文件页骨架（等价 files.html 顶层布局）。
 // 未登录 onMounted 判定跳 /login（无全局守卫）；账号切换先 filesStore.reset() 再重写会话。
-import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AddressBar from '../components/business/files/AddressBar.vue';
@@ -93,8 +93,14 @@ import { useTransferStore } from '../stores/transfer.js';
 import { useToastStore } from '../stores/toast.js';
 import { useBootstrapStore } from '../stores/bootstrap.js';
 import { useUiStore } from '../stores/ui.js';
+import { useFilesUpload } from '../composables/useFilesUpload.js';
 import { getFileType } from '../services/file-type.js';
 import { ossClient } from '../services/oss-client.js';
+import {
+  getProvider,
+  resolveProviderId,
+  unifyStorageClass,
+} from '../services/providers.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -104,6 +110,24 @@ const transferStore = useTransferStore();
 const toastStore = useToastStore();
 const bootstrapStore = useBootstrapStore();
 const ui = useUiStore();
+
+const { onMockUploads, pickFiles, uploadFromPaths } = useFilesUpload({
+  filesStore,
+  transferStore,
+  toastStore,
+  bootstrapStore,
+  bucketInfo,
+  t,
+});
+
+const pendingTimers = new Set();
+function schedule(fn, ms) {
+  const id = setTimeout(() => {
+    pendingTimers.delete(id);
+    fn();
+  }, ms);
+  pendingTimers.add(id);
+}
 
 // B3-09：复制/移动的“暂存选择”（等价 files.js keepMoveOptions），导航后仍保留，粘贴时以当前目录为目标
 const keepMoveOptions = ref(null);
@@ -188,6 +212,8 @@ watch(
 );
 onBeforeUnmount(() => {
   if (uploadRefreshTimer) clearTimeout(uploadRefreshTimer);
+  for (const id of pendingTimers) clearTimeout(id);
+  pendingTimers.clear();
 });
 
 // 工具栏动作分发：上传/下载经 B3-06/07 链路；删除/新建目录/重命名/复制/移动/粘贴由 B3-09 承接；
@@ -309,7 +335,7 @@ async function doPaste() {
     fromInfo: keep.currentInfo,
     onComplete: () => {
       keepMoveOptions.value = null;
-      setTimeout(() => filesStore.loadObjects(true), 100);
+      schedule(() => filesStore.loadObjects(true), 100);
     },
   }).then((result) => {
     if (result) keepMoveOptions.value = null;
@@ -322,11 +348,17 @@ function readOnly() {
   return (authStore.info && authStore.info.privilege) === 'readOnly';
 }
 
+const providerId = computed(() => resolveProviderId(authStore.info && authStore.info.provider));
+const capabilities = computed(() => getProvider(providerId.value).capabilities);
+function isArchive(item) {
+  return unifyStorageClass(providerId.value, item && item.storageClass) === 'ARCHIVE';
+}
+
 // ---------- B3-10：恢复（单/批量）、软链接 ----------
 // 等价 showRestoreBatch：仅取 Archive 且未恢复可读（storageStatus!==3）的对象
 function restorable(items) {
   return (items || []).filter(
-    (it) => it && it.storageClass === 'Archive' && it.storageStatus !== 3
+    (it) => it && capabilities.value.restore && isArchive(it) && it.storageStatus !== 3
   );
 }
 
@@ -399,13 +431,13 @@ function fileMenuItems() {
     { key: 'download', label: t('download'), icon: 'cloud-download', iconClass: 'text-info', disabled: sel.length === 0 },
     { key: 'copy', label: t('copy'), icon: 'copy', disabled: ro },
     { key: 'move', label: t('move'), icon: 'cut', disabled: ro },
-    { key: 'rename', label: t('rename'), icon: 'edit', disabled: !(single && !ro && first.storageClass !== 'Archive') },
-    { key: 'acl', label: t('acl'), icon: 'shield', iconClass: 'text-success', disabled: !(single && !first.isFolder && !ro) },
+    { key: 'rename', label: t('rename'), icon: 'edit', disabled: !(single && !ro && !isArchive(first)) },
+    { key: 'acl', label: t('acl'), icon: 'shield', iconClass: 'text-success', disabled: !(single && !first.isFolder && !ro && capabilities.value.objectAcl) },
     { key: 'grant', label: t('simplePolicy'), icon: 'shield', iconClass: 'text-warning', disabled: sts },
     { key: 'grant-token', label: t('genAuthToken'), icon: 'shield', iconClass: 'text-success', disabled: !(single && first.isFolder && !sts) },
     { key: 'address', label: t('getAddress'), icon: 'download', disabled: !(single && !first.isFolder && !sts) },
     { key: 'http-headers', label: t('http.headers'), icon: 'cog', disabled: !(sel.length && sel.every((x) => !x.isFolder)) },
-    { key: 'symlink', label: t('file.op.set_symlink'), icon: 'soft-link', disabled: !(single && !first.isFolder && first.type !== 'Symlink') },
+    { key: 'symlink', label: t('file.op.set_symlink'), icon: 'soft-link', disabled: !(capabilities.value.symlink && single && !first.isFolder && first.type !== 'Symlink') },
     { key: 'delete', label: t('delete'), icon: 'trash', iconClass: 'text-danger', disabled: ro },
   ];
 }
@@ -443,7 +475,7 @@ function onBucketContextMenu(payload) {
     event,
     [
       { key: 'bucket-multipart', label: t('bucket.multipart'), icon: 'copy' },
-      { key: 'bucket-acl', label: t('acl'), icon: 'shield', iconClass: 'text-success' },
+      { key: 'bucket-acl', label: t('acl'), icon: 'shield', iconClass: 'text-success', disabled: !capabilities.value.bucketAcl },
       { key: 'bucket-grant', label: t('simplePolicy'), icon: 'shield', iconClass: 'text-warning' },
       { key: 'bucket-delete', label: t('delete'), icon: 'trash', iconClass: 'text-danger' },
     ],
@@ -527,17 +559,6 @@ function onMenuSelect(key) {
   }
 }
 
-let mockUploadsTimer = null;
-function onMockUploads(event) {
-  const value = String((event && event.target && event.target.value) || '');
-  event.target.value = '';
-  if (!value) return;
-  if (mockUploadsTimer) clearTimeout(mockUploadsTimer);
-  mockUploadsTimer = setTimeout(() => {
-    const paths = value.split(',').map((p) => p.trim()).filter(Boolean);
-    if (paths.length) uploadFromPaths(paths);
-  }, 600);
-}
 
 function openBucketGrant(bucket) {
   ui.open('grant', {
@@ -559,7 +580,7 @@ async function deleteBucketFromMenu(bucket) {
     if (filesStore.bucketSelected && filesStore.bucketSelected.name === bucket.name) {
       filesStore.bucketSelected = null;
     }
-    setTimeout(() => filesStore.loadBuckets(), 1000);
+    schedule(() => filesStore.loadBuckets(), 1000);
   } catch (err) {
     toastStore.push((err && err.message) || 'delete bucket failed', 'danger', 4000);
   }
@@ -570,40 +591,9 @@ function addBucketFromMenu() {
   ui.open('add-bucket').then((result) => {
     if (result) {
       toastStore.push(t('bucket.add.success'), 'success', 2000);
-      setTimeout(() => filesStore.loadBuckets(), 1000);
+      schedule(() => filesStore.loadBuckets(), 1000);
     }
   });
-}
-
-// 等价 Dialog.showUploadDialog：isFolder → openDirectory+多选；Mac 覆盖三属性
-async function pickFiles(isFolder) {
-  const system = typeof window !== 'undefined' && window.ossBrowser ? window.ossBrowser.system : null;
-  if (!system || typeof system.showOpenDialog !== 'function') return;
-  const isMac = (bootstrapStore.snapshot && bootstrapStore.snapshot.platform) === 'darwin';
-  const properties = isMac
-    ? ['openFile', 'openDirectory', 'multiSelections']
-    : isFolder
-      ? ['openDirectory', 'multiSelections']
-      : ['openFile', 'multiSelections'];
-  try {
-    const res = await system.showOpenDialog({ title: 'Upload', properties });
-    const data = res && res.ok ? res.data : null;
-    if (data && !data.canceled && data.filePaths && data.filePaths.length > 0) {
-      await uploadFromPaths(data.filePaths);
-    }
-  } catch (err) {
-    /* 取消/失败静默 */
-  }
-}
-
-// 选择/拖拽共用：入队 → Toast（等价 upload.addtolist.on/success）→ 展示面板 → 刷新当前目录
-async function uploadFromPaths(paths) {
-  if (!filesStore.bucket || !paths || paths.length === 0) return;
-  toastStore.push(t('upload.addtolist.on'), 'info', 1000);
-  await transferStore.createUploadJobs(paths, bucketInfo());
-  toastStore.push(t('upload.addtolist.success'), 'success', 2000);
-  transferStore.setVisible(true, 'upload');
-  filesStore.loadObjects(true);
 }
 
 // 名称链接/双击：按文件类型选择预览弹窗（B3-11：图片/音视频/文档/其他；code 由 B3-12 增强）

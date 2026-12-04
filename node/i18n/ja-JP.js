@@ -77,6 +77,10 @@ module.exports = {
     "「入力情報の保存」をチェックしてログインに成功すると、AK がここに記録されます",
   "auth.secure": "HTTPS暗号化",
   "auth.keepLoggedIn": "ログインしたままにする",
+  "auth.tempCredential": "一時認証情報",
+  "auth.transferAccelerate": "転送アクセラレーション",
+  "auth.switchProvider": "プロバイダー切り替え",
+  "auth.switchProvider.message": "プロバイダーを切り替えますか？ファイルページの状態はクリアされますが、AK 履歴と設定は保持されます。",
 
   "auth.importConfig": "設定のインポート",
   "auth.importConfig.hint":
@@ -100,6 +104,11 @@ module.exports = {
   "login.form.title": "ストレージアカウントに接続",
   "login.provider": "サービスプロバイダー",
   "login.provider.aliyun": "アリババクラウド",
+  "login.provider.tencent": "テンセントクラウド",
+  "login.provider.aws": "Amazon S3",
+  "provider.cos.bucketHint": "COS バケット名には APPID を含める必要があります（例: example-1250000000）",
+  "provider.s3.bucketHint": "S3 バケット名はグローバルで一意かつ小文字である必要があります",
+  "provider.unsupported": "現在のプロバイダーはこの機能をサポートしていません",
 
   "login.mode": "ログイン方法",
   "login.mode.akDesc": "AccessKey で接続",
@@ -604,4 +613,7 @@ module.exports = {
   "security.storage.degraded": "この環境ではシステムレベルの暗号化を利用できないため、認証情報はローカルのランダムキーで暗号化されます",
   "security.storage.savefailed": "認証情報の保存に失敗しました。再試行してください",
   "files.error.noPermission": "アクセス権限がありません：このアカウントはこのフォルダ/ファイルにアクセスできません。権限を確認するか、権限のあるアカウントに切り替えてください。",
+  "files.error.notFound": "リソースが存在しないか、削除されています",
+  "files.error.invalidArgument": "リクエストパラメータが不正です。プロバイダー、リージョン、エンドポイント設定を確認してください",
+  "files.error.network": "ネットワークまたはプロバイダーが一時的に利用できません。接続、リージョン、エンドポイントを確認して再試行してください",
 };

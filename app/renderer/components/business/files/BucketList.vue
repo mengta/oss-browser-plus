@@ -63,6 +63,7 @@
 // 等价 bucket-list（app/main/files/_/bucket-list.html）：
 // 列表/块视图、双击进入（名称链接单击进入）、单选切换、客户端名称过滤、空态 nodata。
 // 右键菜单（碎片/ACL/Policy/删除）由 B3-14 自研 ContextMenu 承接；行内删除入口保持等价。
+import { onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppIcon from '../../base/AppIcon.vue';
 import EmptyState from '../../base/EmptyState.vue';
@@ -95,9 +96,21 @@ function enterBucket(item) {
 }
 
 function formatTime(value) {
-  if (!value) return '';
-  return formatDateTime(value);
+  return value ? formatDateTime(value) : '';
 }
+
+let reloadTimer = null;
+function scheduleReload() {
+  if (reloadTimer) clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(() => {
+    reloadTimer = null;
+    filesStore.loadBuckets();
+  }, 1000);
+}
+
+onBeforeUnmount(() => {
+  if (reloadTimer) clearTimeout(reloadTimer);
+});
 
 async function removeBucket(item) {
   const confirmed = await uiStore.confirm({
@@ -113,7 +126,7 @@ async function removeBucket(item) {
     if (isSelected(item)) {
       filesStore.bucketSelected = null;
     }
-    setTimeout(() => filesStore.loadBuckets(), 1000);
+    scheduleReload();
   } catch (err) {
     toastStore.push((err && err.message) || 'delete bucket failed', 'danger', 4000);
   }

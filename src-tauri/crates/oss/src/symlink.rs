@@ -16,6 +16,11 @@ fn symlink_subresource() -> BTreeMap<String, String> {
 
 impl OssClient {
     pub async fn get_symlink(&self, bucket: &str, key: &str) -> Result<String, AppError> {
+        if !self.provider().capabilities().symlink {
+            return Err(AppError::Unsupported(
+                "symlink is not supported by this provider".to_string(),
+            ));
+        }
         let client = self.for_bucket(bucket);
         let response = client
             .request(
@@ -32,6 +37,11 @@ impl OssClient {
     }
 
     pub async fn put_symlink(&self, bucket: &str, key: &str, target: &str) -> Result<(), AppError> {
+        if !self.provider().capabilities().symlink {
+            return Err(AppError::Unsupported(
+                "symlink is not supported by this provider".to_string(),
+            ));
+        }
         let trimmed = target.trim();
         if trimmed.is_empty() {
             return Err(AppError::InvalidArg(

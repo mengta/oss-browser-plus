@@ -66,6 +66,10 @@
       "auth.akHistories.emptyHint": "勾选“记住秘钥”并登录成功后，AK 会自动记录在这里",
       "auth.secure": "HTTPS加密",
       "auth.keepLoggedIn": "保持登录",
+      "auth.tempCredential": "临时凭证",
+      "auth.transferAccelerate": "传输加速",
+      "auth.switchProvider": "切换服务商",
+      "auth.switchProvider.message": "确定切换服务商？当前文件页状态将清空，AK 历史与偏好会保留。",
       "auth.importConfig": "配置导入",
       "auth.importConfig.hint": "粘贴配置内容后自动解析，支持 JSON(含嵌套 data)、XML、YAML、key:value 格式；已自动读取剪贴板内容",
       "auth.importConfig.import": "解析并导入",
@@ -83,6 +87,11 @@
       "login.form.title": "连接存储账户",
       "login.provider": "服务商",
       "login.provider.aliyun": "阿里云",
+      "login.provider.tencent": "腾讯云",
+      "login.provider.aws": "Amazon S3",
+      "provider.cos.bucketHint": "COS Bucket 名称需包含 APPID，例如 example-1250000000",
+      "provider.s3.bucketHint": "S3 Bucket 名称需全局唯一，且不能包含大写字母",
+      "provider.unsupported": "当前服务商不支持该能力",
       "login.mode": "登录方式",
       "login.mode.akDesc": "使用 AccessKey 连接",
       "login.mode.tokenDesc": "使用授权码连接",
@@ -461,7 +470,10 @@
       "restore.days.tips.7": "有效期范围1-7天",
       "security.storage.degraded": "当前环境不支持系统级加密，凭证将以本机随机密钥加密存储",
       "security.storage.savefailed": "凭证保存失败，请重试",
-      "files.error.noPermission": "没有访问权限：当前账号无权访问该目录或文件，请检查账号权限或切换到有权限的账号"
+      "files.error.noPermission": "没有访问权限：当前账号无权访问该目录或文件，请检查账号权限或切换到有权限的账号",
+      "files.error.notFound": "资源不存在或已被删除",
+      "files.error.invalidArgument": "请求参数不合法：请检查当前服务商、区域与端点配置",
+      "files.error.network": "网络或服务商暂时不可用：请检查网络连接、区域与端点配置后重试"
     }
   },
   "en-US": {
@@ -531,6 +543,10 @@
       "auth.akHistories.emptyHint": "AKs are recorded here after a successful login with \"Remember\" checked",
       "auth.secure": "HTTPS encryption",
       "auth.keepLoggedIn": "Keep me logged in",
+      "auth.tempCredential": "Temporary credentials",
+      "auth.transferAccelerate": "Transfer acceleration",
+      "auth.switchProvider": "Switch provider",
+      "auth.switchProvider.message": "Switch provider? The file page state will be cleared; AK histories and preferences are kept.",
       "auth.importConfig": "Import Config",
       "auth.importConfig.hint": "Paste config content and it will be parsed automatically. Supports JSON (with nested data), XML, YAML and key:value formats. Clipboard content is loaded automatically",
       "auth.importConfig.import": "Parse & Import",
@@ -548,6 +564,11 @@
       "login.form.title": "Connect a storage account",
       "login.provider": "Provider",
       "login.provider.aliyun": "Alibaba Cloud",
+      "login.provider.tencent": "Tencent Cloud",
+      "login.provider.aws": "Amazon S3",
+      "provider.cos.bucketHint": "COS bucket name must include the APPID, e.g. example-1250000000",
+      "provider.s3.bucketHint": "S3 bucket names must be globally unique and lowercase",
+      "provider.unsupported": "The current provider does not support this capability",
       "login.mode": "Sign-in method",
       "login.mode.akDesc": "Connect with AccessKey",
       "login.mode.tokenDesc": "Connect with authorization token",
@@ -926,7 +947,10 @@
       "restore.days.tips.7": "Validity range 1-7 days",
       "security.storage.degraded": "System-level encryption is not available in this environment; credentials will be encrypted with a local random key",
       "security.storage.savefailed": "Failed to save credentials, please retry",
-      "files.error.noPermission": "Permission denied: this account cannot access this folder or file. Please check the account permissions or switch to an authorized account."
+      "files.error.noPermission": "Permission denied: this account cannot access this folder or file. Please check the account permissions or switch to an authorized account.",
+      "files.error.notFound": "The resource does not exist or has been deleted",
+      "files.error.invalidArgument": "Invalid request parameters: check the provider, region, and endpoint configuration",
+      "files.error.network": "Network or provider is temporarily unavailable: check your connection, region, and endpoint, then retry"
     }
   },
   "ja-JP": {
@@ -996,6 +1020,10 @@
       "auth.akHistories.emptyHint": "「入力情報の保存」をチェックしてログインに成功すると、AK がここに記録されます",
       "auth.secure": "HTTPS暗号化",
       "auth.keepLoggedIn": "ログインしたままにする",
+      "auth.tempCredential": "一時認証情報",
+      "auth.transferAccelerate": "転送アクセラレーション",
+      "auth.switchProvider": "プロバイダー切り替え",
+      "auth.switchProvider.message": "プロバイダーを切り替えますか？ファイルページの状態はクリアされますが、AK 履歴と設定は保持されます。",
       "auth.importConfig": "設定のインポート",
       "auth.importConfig.hint": "設定内容を貼り付けると自動解析します。JSON(ネストした data を含む)、XML、YAML、key:value 形式に対応。クリップボードの内容は自動読み込み済みです",
       "auth.importConfig.import": "解析してインポート",
@@ -1013,6 +1041,11 @@
       "login.form.title": "ストレージアカウントに接続",
       "login.provider": "サービスプロバイダー",
       "login.provider.aliyun": "アリババクラウド",
+      "login.provider.tencent": "テンセントクラウド",
+      "login.provider.aws": "Amazon S3",
+      "provider.cos.bucketHint": "COS バケット名には APPID を含める必要があります（例: example-1250000000）",
+      "provider.s3.bucketHint": "S3 バケット名はグローバルで一意かつ小文字である必要があります",
+      "provider.unsupported": "現在のプロバイダーはこの機能をサポートしていません",
       "login.mode": "ログイン方法",
       "login.mode.akDesc": "AccessKey で接続",
       "login.mode.tokenDesc": "認証トークンで接続",
@@ -1391,7 +1424,10 @@
       "restore.days.tips.7": "有効期限 1～7日",
       "security.storage.degraded": "この環境ではシステムレベルの暗号化を利用できないため、認証情報はローカルのランダムキーで暗号化されます",
       "security.storage.savefailed": "認証情報の保存に失敗しました。再試行してください",
-      "files.error.noPermission": "アクセス権限がありません：このアカウントはこのフォルダ/ファイルにアクセスできません。権限を確認するか、権限のあるアカウントに切り替えてください。"
+      "files.error.noPermission": "アクセス権限がありません：このアカウントはこのフォルダ/ファイルにアクセスできません。権限を確認するか、権限のあるアカウントに切り替えてください。",
+      "files.error.notFound": "リソースが存在しないか、削除されています",
+      "files.error.invalidArgument": "リクエストパラメータが不正です。プロバイダー、リージョン、エンドポイント設定を確認してください",
+      "files.error.network": "ネットワークまたはプロバイダーが一時的に利用できません。接続、リージョン、エンドポイントを確認して再試行してください"
     }
   }
 }

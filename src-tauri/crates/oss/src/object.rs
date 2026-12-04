@@ -13,8 +13,9 @@ impl OssClient {
         let (_, headers) = self.head_object_detail(bucket, key).await?;
 
         let mut metadata = Map::new();
+        let meta_prefix = self.provider().meta_prefix();
         for (name, value) in &headers {
-            if let Some(suffix) = name.strip_prefix("x-oss-meta-") {
+            if let Some(suffix) = name.strip_prefix(meta_prefix) {
                 metadata.insert(suffix.to_string(), Value::String(value.clone()));
             }
         }
@@ -95,7 +96,7 @@ impl OssClient {
             }
         }
         for (name, value) in &headers {
-            if name.starts_with("x-oss-meta-") {
+            if name.starts_with(self.provider().meta_prefix()) {
                 request_headers.insert(name.clone(), value.clone());
             }
         }

@@ -1,5 +1,5 @@
 <template>
-  <div class="login-tabs" role="tablist" :aria-label="t('login.mode')">
+  <div class="login-tabs" :class="{ single: !tokenEnabled }" role="tablist" :aria-label="t('login.mode')">
     <button
       type="button"
       class="login-tab"
@@ -13,6 +13,7 @@
       <span class="lt-desc">{{ t('login.mode.akDesc') }}</span>
     </button>
     <button
+      v-if="tokenEnabled"
       type="button"
       class="login-tab"
       :class="{ active: modelValue === 'token' }"
@@ -33,6 +34,7 @@ import AppIcon from '../../base/AppIcon.vue';
 
 defineProps({
   modelValue: { type: String, default: 'ak' },
+  tokenEnabled: { type: Boolean, default: true },
 });
 defineEmits(['update:modelValue']);
 
@@ -45,6 +47,9 @@ const { t } = useI18n();
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 16px;
+}
+.login-tabs.single {
+  grid-template-columns: 1fr;
 }
 .login-tab {
   display: flex;

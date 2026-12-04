@@ -75,6 +75,10 @@ module.exports = {
     "勾选“记住秘钥”并登录成功后，AK 会自动记录在这里",
   "auth.secure": "HTTPS加密",
   "auth.keepLoggedIn": "保持登录",
+  "auth.tempCredential": "临时凭证",
+  "auth.transferAccelerate": "传输加速",
+  "auth.switchProvider": "切换服务商",
+  "auth.switchProvider.message": "确定切换服务商？当前文件页状态将清空，AK 历史与偏好会保留。",
 
   "auth.importConfig": "配置导入",
   "auth.importConfig.hint":
@@ -98,6 +102,11 @@ module.exports = {
   "login.form.title": "连接存储账户",
   "login.provider": "服务商",
   "login.provider.aliyun": "阿里云",
+  "login.provider.tencent": "腾讯云",
+  "login.provider.aws": "Amazon S3",
+  "provider.cos.bucketHint": "COS Bucket 名称需包含 APPID，例如 example-1250000000",
+  "provider.s3.bucketHint": "S3 Bucket 名称需全局唯一，且不能包含大写字母",
+  "provider.unsupported": "当前服务商不支持该能力",
 
   "login.mode": "登录方式",
   "login.mode.akDesc": "使用 AccessKey 连接",
@@ -581,4 +590,7 @@ module.exports = {
   "security.storage.degraded": "当前环境不支持系统级加密，凭证将以本机随机密钥加密存储",
   "security.storage.savefailed": "凭证保存失败，请重试",
   "files.error.noPermission": "没有访问权限：当前账号无权访问该目录或文件，请检查账号权限或切换到有权限的账号",
+  "files.error.notFound": "资源不存在或已被删除",
+  "files.error.invalidArgument": "请求参数不合法：请检查当前服务商、区域与端点配置",
+  "files.error.network": "网络或服务商暂时不可用：请检查网络连接、区域与端点配置后重试",
 };

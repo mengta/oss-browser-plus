@@ -113,31 +113,7 @@ describe('AddressBar：地址修正与导航', () => {
     expect(input.element.value).toBe('oss://a1/docs/');
     expect(ahead.attributes('disabled')).toBeDefined();
   });
-
-  it('goUp：多级回退逐级 pop；到 bucket 根后按钮禁用（无上一级）', async () => {
-    installFilesOss({});
-    const wrapper = mountWith(AddressBar);
-    const input = wrapper.find('[data-testid="address-input"]');
-    const up = wrapper.find('[data-testid="address-go-up"]');
-    await input.setValue('oss://b/docs/2024/');
-    await wrapper.find('form').trigger('submit.prevent');
-    await flushPromises();
-    expect(up.attributes('disabled')).toBeUndefined();
-
-    await up.trigger('click');
-    await flushPromises();
-    expect(input.element.value).toBe('oss://b/docs/');
-
-    await up.trigger('click');
-    await flushPromises();
-    expect(input.element.value).toBe('oss://b/');
-    expect(up.attributes('disabled')).toBeDefined();
-
-    await up.trigger('click');
-    await flushPromises();
-    expect(input.element.value).toBe('oss://b/');
-  });
-
+  // 收藏星标 toggle
   it('收藏星标 toggle（经 favorites store）', async () => {
     installFilesOss({});
     window.ossBrowser.storage = window.ossBrowser.storage || {

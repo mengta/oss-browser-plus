@@ -68,6 +68,12 @@ function sanitizeNode(node) {
       }
     }
   }
+  // 外链去 opener、图片不带 Referer，避免远程内容反向控制/追踪。
+  if (tag === 'a' && node.getAttribute('target')) {
+    node.setAttribute('rel', 'noopener noreferrer');
+  } else if (tag === 'img') {
+    node.setAttribute('referrerpolicy', 'no-referrer');
+  }
   for (const child of Array.from(node.childNodes)) {
     sanitizeNode(child);
   }

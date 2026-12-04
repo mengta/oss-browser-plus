@@ -110,6 +110,7 @@ import { ossClient } from '../../../services/oss-client.js';
 import { api } from '../../../services/api.js';
 import { REG } from '../../../services/const-data.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { getProvider, resolveProviderId } from '../../../services/providers.js';
 import { useSettingsStore } from '../../../stores/settings.js';
 import { useToastStore } from '../../../stores/toast.js';
 
@@ -123,6 +124,8 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 const { t } = useI18n();
 const authStore = useAuthStore();
+const providerId = computed(() => resolveProviderId(authStore.info && authStore.info.provider));
+const capabilities = computed(() => getProvider(providerId.value).capabilities);
 const settingsStore = useSettingsStore();
 const toast = useToastStore();
 
@@ -176,8 +179,26 @@ async function probe(target) {
   }
 }
 
+function loadProviderDomains() {
+  const info = props.currentInfo || {};
+  const list = [{ label: t('not_use_own_domain'), value: undefined }];
+  if (capabilities.value.transferAccelerate) {
+    const accel = info.bucket + '.s3-accelerate.amazonaws.com';
+    list.push({ label: accel, value: accel });
+  }
+  const domain = authStore.info && authStore.info.customDomain;
+  if (capabilities.value.customDomain && domain) {
+    list.push({ label: domain, value: domain });
+  }
+  customDomainList.value = list.length > 1 ? list : [];
+}
+
 async function loadDomains() {
   const info = props.currentInfo || {};
+  if (providerId.value !== 'aliyun_oss') {
+    loadProviderDomains();
+    return;
+  }
   try {
     const tasks = [ossClient.listUsableAccelarateDomains(info.bucket)];
     if (!(authStore.info && authStore.info.cname)) {

@@ -51,11 +51,13 @@
           </HintTooltip>
           <a v-else href="#" data-testid="topbar-account">
             <AppIcon name="user" class="tb-icon" />
+            <span class="tb-provider" data-testid="topbar-provider">{{ providerText }}</span>
             <span v-if="authInfo.desc">{{ shortDesc }} ({{ idPrefix }}..)</span>
             <span v-else>{{ authInfo.id }}</span>
           </a>
         </li>
         <li>
+
           <a href="#" data-testid="topbar-logout" @click="logout"><AppIcon name="power-off" class="tb-icon" /> {{ t('logout') }}</a>
         </li>
       </ul>
@@ -90,6 +92,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useBootstrapStore } from '../../stores/bootstrap.js';
 import { useUiStore } from '../../stores/ui.js';
 import { formatDateTime } from '../../services/formatters.js';
+import { getProvider, resolveProviderId } from '../../services/providers.js';
 import { clearUserSession } from '../../services/session.js';
 
 const { t } = useI18n();
@@ -107,7 +110,14 @@ const appName = computed(() => t('app.name'));
 const logo = computed(() => snapshot.value.logo || '');
 const authInfo = computed(() => authStore.info || {});
 const loggedIn = computed(() => authStore.isLoggedIn);
-const isSts = computed(() => String(authInfo.value.id || '').indexOf('STS.') === 0);
+const providerId = computed(() => resolveProviderId(authInfo.value.provider));
+const providerText = computed(() => t(getProvider(providerId.value).nameKey));
+const isSts = computed(() => {
+  if (providerId.value === 'aliyun_oss') {
+    return String(authInfo.value.id || '').indexOf('STS.') === 0;
+  }
+  return !!String(authInfo.value.stoken || '').trim();
+});
 const isFilesPage = computed(() => route.path === '/');
 const isMac = computed(() => snapshot.value.platform === 'darwin');
 
@@ -182,6 +192,7 @@ async function logout() {
   clearUserSession();
   router.push('/login').catch(() => {});
 }
+
 </script>
 
 <style scoped>
@@ -284,6 +295,15 @@ async function logout() {
 .tb-icon {
   width: 13px;
   height: 13px;
+}
+.tb-provider {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--vsc-fg);
+  font-size: 11px;
 }
 
 .mini-link {

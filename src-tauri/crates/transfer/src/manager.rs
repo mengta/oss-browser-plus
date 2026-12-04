@@ -50,6 +50,12 @@ struct TaskControl {
     account: Mutex<Option<String>>,
 }
 
+fn lock_or_recover<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 pub struct TransferManager {
     registry: Arc<Registry>,
     sink: ProgressSink,
@@ -78,7 +84,10 @@ impl TransferManager {
 
     pub fn set_account(&self, task_id: &str, account: &str) -> Result<(), AppError> {
         let control = self.control(task_id)?;
-        *control.account.lock().unwrap() = Some(account.to_string());
+        *lock_or_recover(&control.account) = Some(account.to_string());
+        if let Some((provider, _)) = account.split_once(':') {
+            self.registry.set_provider(task_id, provider).ok();
+        }
         Ok(())
     }
 
@@ -89,7 +98,7 @@ impl TransferManager {
             .iter()
             .filter(|(_, control)| {
                 crate::account_lifecycle::should_stop(
-                    control.account.lock().unwrap().as_deref(),
+                    lock_or_recover(&control.account).as_deref(),
                     account,
                 )
             })
@@ -97,7 +106,7 @@ impl TransferManager {
             .collect();
         let mut stopped = 0;
         for (id, control) in targets {
-            *control.intent.lock().unwrap() = Some(TaskStatus::Canceled);
+            *lock_or_recover(&control.intent) = Some(TaskStatus::Canceled);
             control.cancel.cancel();
             self.lock_pending().retain(|pending| pending != &id);
             if self.is_waiting(&id) {
@@ -115,7 +124,7 @@ impl TransferManager {
             .iter()
             .filter(|(_, control)| {
                 crate::account_lifecycle::matches_account(
-                    control.account.lock().unwrap().as_deref(),
+                    lock_or_recover(&control.account).as_deref(),
                     account,
                 )
             })
@@ -246,7 +255,7 @@ impl TransferManager {
 
     pub fn pause(&self, task_id: &str) -> Result<(), AppError> {
         let control = self.control(task_id)?;
-        *control.intent.lock().unwrap() = Some(TaskStatus::Paused);
+        *lock_or_recover(&control.intent) = Some(TaskStatus::Paused);
         control.cancel.cancel();
         self.lock_pending().retain(|id| id != task_id);
         if self.is_waiting(task_id) {
@@ -258,7 +267,7 @@ impl TransferManager {
 
     pub fn cancel(&self, task_id: &str) -> Result<(), AppError> {
         let control = self.control(task_id)?;
-        *control.intent.lock().unwrap() = Some(TaskStatus::Canceled);
+        *lock_or_recover(&control.intent) = Some(TaskStatus::Canceled);
         control.cancel.cancel();
         self.lock_pending().retain(|id| id != task_id);
         if self.is_waiting(task_id) {
@@ -289,7 +298,7 @@ impl TransferManager {
             spec: old.spec.clone(),
             cancel: CancelToken::new(),
             intent: Mutex::new(None),
-            account: Mutex::new(old.account.lock().unwrap().clone()),
+            account: Mutex::new(lock_or_recover(&old.account).clone()),
         });
         self.lock_controls().insert(task_id.to_string(), fresh);
         self.registry.set_status(task_id, TaskStatus::Waiting).ok();
@@ -446,11 +455,7 @@ impl TransferManager {
                     .ok();
             }
             Err(error) if is_canceled(&error) => {
-                let intent = control
-                    .intent
-                    .lock()
-                    .unwrap()
-                    .unwrap_or(TaskStatus::Canceled);
+                let intent = lock_or_recover(&control.intent).unwrap_or(TaskStatus::Canceled);
                 self.registry.set_status(&task_id, intent).ok();
                 if intent == TaskStatus::Canceled {
                     let _ = std::fs::remove_file(&cp_path);

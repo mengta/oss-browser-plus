@@ -198,8 +198,12 @@ const segments = computed(() => {
   return parts.length > 1 ? parts.slice(1) : [];
 });
 
-// bucket 根为 oss://bucket/，目录层级为空时没有上一级；oss:// 桶列表同样禁用。
-const canGoUp = computed(() => segments.value.length > 0);
+// bucket 根为 oss://bucket/，目录层级为空时无上一级；若账号具备 ListBuckets 权限，
+// 则 bucket 根的上一级为 bucket 列表（oss://）。oss:// 桶列表本身仍禁用。
+const canListBuckets = computed(() => !authStore.listBucketsDenied);
+const canGoUp = computed(
+  () => segments.value.length > 0 || (!!bucket.value && canListBuckets.value)
+);
 
 function navigateLevel(level) {
   if (level < 0) {

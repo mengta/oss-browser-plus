@@ -6,43 +6,28 @@
       <div class="login-card">
         <header class="login-card-head">
           <h2 class="login-card-title" data-testid="login-form-title">{{ t('login.form.title') }}</h2>
-          <div class="login-provider" data-testid="login-provider">
-            <span class="lp-label">{{ t('login.provider') }}</span>
-            <span class="lp-value">
-              <svg
-                class="lp-aliyun"
-                viewBox="0 0 1024 1024"
-                width="14"
-                height="14"
-                role="img"
-                :aria-label="t('login.provider.aliyun')"
-                data-testid="login-provider-logo"
-              >
-                <path d="M512 64a448 448 0 1 1 0 896A448 448 0 0 1 512 64z" fill="#FF6A00" />
-                <path
-                  d="M324.8 602.624a26.752 26.752 0 0 1-21.312-25.92v-142.72a27.712 27.712 0 0 1 21.376-25.984l132.416-28.672 13.952-56.896H317.312a97.6 97.6 0 0 0-98.24 96.96v169.344c0.384 54.08 44.16 97.856 98.24 98.176h153.92l-13.888-56.512-132.544-27.776zM710.4 322.432c54.016 0.128 97.92 43.584 98.56 97.6v170.176a98.368 98.368 0 0 1-98.56 98.048H555.328l14.08-56.832 132.608-28.736a27.84 27.84 0 0 0 21.376-25.92v-142.72a26.88 26.88 0 0 0-21.376-25.984l-132.544-28.8-14.08-56.832zM570.368 497.92v13.952H457.28v-13.952h113.088z"
-                  fill="#FFFFFF"
-                />
-              </svg>
-              {{ t('login.provider.aliyun') }}
-            </span>
-          </div>
+          <ProviderSelect v-model="providerId" :providers="providers" @change="onProviderChange" />
         </header>
 
-        <LoginModeTabs v-model="loginMode" />
+        <LoginModeTabs v-model="loginMode" :token-enabled="providerId === 'aliyun_oss'" />
 
         <CredentialForm
           v-if="loginMode === 'ak'"
           ref="credentialForm"
           v-model="item"
+          :provider="providerDef"
           :endpoint-type="eptplType"
           :remember="remember"
           :keep-logged-in="keepLoggedIn"
           :secure="secure"
+          :accelerate="accelerate"
+          :temp-credential="tempCredential"
           @update:endpoint-type="eptplType = $event"
           @update:remember="remember = $event"
           @update:keep-logged-in="keepLoggedIn = $event"
           @update:secure="secure = $event"
+          @update:accelerate="accelerate = $event"
+          @update:temp-credential="tempCredential = $event"
           @input-change="dismissLoginError"
           @submit="onSubmit"
         >
@@ -109,11 +94,12 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import LoginBrandPanel from '../components/business/auth/LoginBrandPanel.vue';
+import ProviderSelect from '../components/business/auth/ProviderSelect.vue';
 import LoginModeTabs from '../components/business/auth/LoginModeTabs.vue';
 import CredentialForm from '../components/business/auth/CredentialForm.vue';
 import AuthTokenForm from '../components/business/auth/AuthTokenForm.vue';
@@ -123,6 +109,7 @@ import BaseModal from '../components/base/BaseModal.vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useToastStore } from '../stores/toast.js';
 import { createAuthTokenWriter, decodeAuthToken } from '../services/auth-token.js';
+import { goToFilesPage } from '../services/login-navigation.js';
 import {
   KEY_REMEMBER,
   KEEP_ME_LOGGED_IN,
@@ -130,6 +117,12 @@ import {
   SHOW_REQUEST_PAY,
   SHOW_SECURE,
 } from '../services/constants.js';
+import {
+  getProvider,
+  listProviders,
+  resolveProviderId,
+  providerEndpointTemplate,
+} from '../services/providers.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -140,10 +133,27 @@ const toast = useToastStore();
 // 以触发 auth-keep / auth-his 的惰性迁移（等价登录页初始化读取语义）。
 auth.load();
 
+const providers = listProviders();
+const providerId = ref(auth.getProvider());
+const providerDef = computed(() => getProvider(providerId.value));
+const accelerate = ref(false);
+const tempCredential = ref(false);
+
 const remembered = auth.getRemember() || {};
 const item = reactive(Object.assign({}, remembered));
 const eptplType = ref(remembered.eptplType || 'default');
 delete item.eptplType;
+if (resolveProviderId(remembered.provider) !== providerId.value) {
+  for (const key of ['id', 'secret', 'stoken', 'region', 'eptpl', 'eptplcname', 'privateLink', 'cname', 'customDomain', 'osspath']) {
+    delete item[key];
+  }
+  item.region = providerDef.value.defaultRegion;
+  item.eptpl = providerEndpointTemplate(
+    providerId.value,
+    (localStorage.getItem(SHOW_SECURE) || 'YES') !== 'NO'
+  );
+  eptplType.value = 'default';
+}
 
 const remember = ref(localStorage.getItem(KEY_REMEMBER) === 'YES');
 // 等价原 flags.keepLoggedIn / flags.secure（$watch 实时持久化）
@@ -174,28 +184,60 @@ function dismissLoginError() {
 const historiesOpen = ref(false);
 const importOpen = ref(false);
 
+function onProviderChange() {
+  const next = auth.setProvider(providerId.value);
+  providerId.value = next;
+  eptplType.value = 'default';
+  accelerate.value = false;
+  tempCredential.value = false;
+  for (const key of ['id', 'secret', 'stoken', 'region', 'eptpl', 'eptplcname', 'privateLink', 'cname', 'customDomain']) {
+    delete item[key];
+  }
+  item.region = providerDef.value.defaultRegion;
+  item.eptpl = providerEndpointTemplate(next, secure.value !== 'NO');
+  if (credentialForm.value) {
+    credentialForm.value.resetProviderFields();
+  }
+}
+
 function onUseHistory(h) {
-  if (h && h.cname) {
-    eptplType.value = 'cname';
+  const next = auth.setProvider(resolveProviderId(h && h.provider));
+  providerId.value = next;
+  eptplType.value = (h && h.eptplType) || (h && h.cname ? 'cname' : 'default');
+  accelerate.value = !!(h && h.accelerate);
+  tempCredential.value = !!(h && h.stoken) && next !== 'aliyun_oss';
+  for (const key of ['id', 'secret', 'stoken', 'region', 'eptpl', 'eptplcname', 'privateLink', 'cname', 'customDomain', 'osspath']) {
+    delete item[key];
   }
   Object.assign(item, h);
+  item.provider = next;
   item.desc = (h && h.desc) || '';
   if (credentialForm.value) {
-    credentialForm.value.applyExternal(item);
+    credentialForm.value.applyExternal(item, { reset: true });
   }
   historiesOpen.value = false;
 }
 
 function onImportConfig(cfg) {
-  const next = Object.assign({}, cfg);
-  if (next.eptpl) {
-    eptplType.value = 'customize';
-    item.eptpl = next.eptpl;
-    delete next.eptpl;
+  const nextCfg = Object.assign({}, cfg);
+  const nextProvider = auth.setProvider(resolveProviderId(nextCfg.provider || providerId.value));
+  providerId.value = nextProvider;
+  accelerate.value = !!nextCfg.accelerate;
+  tempCredential.value = !!nextCfg.stoken && nextProvider !== 'aliyun_oss';
+  for (const key of ['id', 'secret', 'stoken', 'region', 'eptpl', 'eptplcname', 'privateLink', 'cname', 'customDomain', 'osspath']) {
+    delete item[key];
   }
-  Object.assign(item, next);
+  if (nextCfg.eptpl) {
+    eptplType.value = 'customize';
+    item.eptpl = nextCfg.eptpl;
+    delete nextCfg.eptpl;
+  } else if (!nextCfg.eptplType) {
+    eptplType.value = 'default';
+  }
+  Object.assign(item, nextCfg);
+  item.provider = nextProvider;
   if (credentialForm.value) {
-    credentialForm.value.applyExternal(item);
+    credentialForm.value.applyExternal(item, { reset: true });
   }
   importOpen.value = false;
   onSubmit();
@@ -205,6 +247,14 @@ function onImportConfig(cfg) {
 // gtab 持久化等价原 $scope.$watch('gtab')：localStorage 'gtag'，'1'=AK登录 '2'=授权码
 const loginMode = ref(localStorage.getItem('gtab') === '2' ? 'token' : 'ak');
 watch(loginMode, (v) => localStorage.setItem('gtab', v === 'token' ? '2' : '1'));
+watch(providerId, (id) => {
+  if (id !== 'aliyun_oss' && loginMode.value === 'token') {
+    loginMode.value = 'ak';
+  }
+});
+if (providerId.value !== 'aliyun_oss' && loginMode.value === 'token') {
+  loginMode.value = 'ak';
+}
 const authToken = ref(auth.authToken || '');
 const authTokenInfo = ref(authToken.value ? decodeAuthToken(authToken.value) : null);
 const tokenWriter = createAuthTokenWriter();
@@ -221,6 +271,9 @@ function onAuthTokenInput(value) {
 }
 
 async function onTokenSubmit() {
+  if (providerId.value !== 'aliyun_oss') {
+    return;
+  }
   if (!authTokenInfo.value || loading.value) {
     return;
   }
@@ -254,28 +307,27 @@ function normalizePayload() {
   if (data.secret) {
     data.secret = String(data.secret).trim();
   }
+  data.provider = providerId.value;
+  data.eptplType = eptplType.value;
   data.secure = localStorage.getItem(SHOW_SECURE) || 'YES';
   data.requestpaystatus = localStorage.getItem(SHOW_REQUEST_PAY) || 'NO';
+  data.accelerate = !!accelerate.value;
+  if (eptplType.value === 'cname') {
+    data.customDomain = String(data.eptplcname || '').trim();
+  } else {
+    delete data.customDomain;
+  }
   delete data.authToken;
   delete data.securityToken;
-  if (String(data.id || '').indexOf('STS.') !== 0) {
+  const temp = providerId.value === 'aliyun_oss'
+    ? String(data.id || '').indexOf('STS.') === 0
+    : tempCredential.value || !!String(data.stoken || '').trim();
+  if (!temp) {
     delete data.stoken;
   }
   return data;
 }
 
-// B1-18：登录成功后凭证已落盘，切回 Angular 文件页（#vue-app 随 state 切走而隐藏）。
-function goToFilesPage() {
-  if (typeof window === 'undefined' || !window.location) {
-    return;
-  }
-  const ua = (window.navigator && window.navigator.userAgent) || '';
-  if (ua.indexOf('jsdom') !== -1) {
-    return;
-  }
-  window.location.hash = '#!/';
-  window.location.reload();
-}
 
 async function onSubmit() {
   if (loading.value) {
@@ -300,8 +352,12 @@ async function onSubmit() {
   try {
     await auth.login(data, { remember: remember.value });
     if (auth.listBucketsDenied) localStorage.setItem('oss-buckets-denied', '1');
-    // 等价原登录成功回调：非 {region} 模板端点时从 eptpl 提取 region 回写
-    if (!data.region && String(data.eptpl || '').indexOf('{region}') === -1) {
+    // 等价原登录成功回调：非 {region} 模板端点时从 eptpl 提取 region 回写（仅 OSS）
+    if (
+      data.provider === 'aliyun_oss' &&
+      !data.region &&
+      String(data.eptpl || '').indexOf('{region}') === -1
+    ) {
       const matched = String(data.eptpl || '').match(/https?:\/\/(\S*)\.aliyuncs\.com/);
       if (matched) {
         data.region = matched[1].replace('-internal', '');
@@ -367,33 +423,6 @@ async function onSubmit() {
   font-weight: 600;
   color: var(--vsc-fg);
 }
-.login-provider {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--vsc-fg-muted);
-}
-.lp-label {
-  color: var(--vsc-fg-dim);
-}
-.lp-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border: 1px solid var(--vsc-border);
-  border-radius: 2px;
-  background: var(--vsc-bg-elevated);
-  color: var(--vsc-fg);
-}
-.lp-aliyun {
-  width: 14px;
-  height: 14px;
-  display: inline-block;
-  flex: 0 0 auto;
-}
-
 
 .login-actions {
   display: flex;

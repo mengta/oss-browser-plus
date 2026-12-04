@@ -163,9 +163,13 @@ impl OssClient {
         target_key: &str,
     ) -> Result<(), AppError> {
         let client = self.for_bucket(target_bucket);
+        let copy_source_header = self
+            .provider()
+            .copy_source_header()
+            .ok_or_else(|| AppError::Unsupported("copy is not supported".to_string()))?;
         let mut headers = BTreeMap::new();
         headers.insert(
-            "x-oss-copy-source".to_string(),
+            copy_source_header.to_string(),
             format!("/{}/{}", source_bucket, encode_copy_source_key(source_key)),
         );
         let response = client

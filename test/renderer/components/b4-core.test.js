@@ -61,6 +61,7 @@ describe('TopBar：品牌/登录态/语言/退出/升级角标', () => {
     expect(wrapper.find('[data-testid="topbar-users"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="topbar-fav"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="topbar-logout"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="topbar-switch-provider"]').exists()).toBe(false);
 
     useAuthStore(pinia).info = { id: 'STS.temp', secret: 'sk' };
     await flushPromises();

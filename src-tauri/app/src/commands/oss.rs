@@ -9,6 +9,7 @@ use oss::bucket::BucketInfo;
 use oss::client::{OssClient, OssCredentials};
 use oss::endpoint::EndpointConfig;
 use oss::http::{HttpClient, HttpConfig};
+use oss::provider::ProviderKind;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -27,6 +28,8 @@ struct AccountArgs {
     request_payer: bool,
     connect_timeout_ms: u64,
     list_object_num: Option<u32>,
+    provider: ProviderKind,
+    accelerate: bool,
 }
 
 fn text_of(value: &Value, key: &str) -> Option<String> {
@@ -96,29 +99,41 @@ fn pick_account(args: &[Value]) -> Result<AccountArgs, AppError> {
         .unwrap_or(60_000)
         .max(1);
 
+    let provider = ProviderKind::from_id(
+        text_of(value, "provider")
+            .as_deref()
+            .unwrap_or("aliyun_oss"),
+    )?;
+
+    let accelerate = value
+        .get("accelerate")
+        .map(|flag| match flag {
+            Value::Bool(flag) => *flag,
+            Value::String(text) => text.eq_ignore_ascii_case("YES") || text.eq_ignore_ascii_case("true"),
+            _ => false,
+        })
+        .unwrap_or(false);
+
     Ok(AccountArgs {
         access_key_id,
         access_key_secret,
         security_token: text_of(value, "securityToken").or_else(|| text_of(value, "stoken")),
         endpoint: text_of(value, "endpoint").or_else(|| concrete_endpoint(value)),
         region: text_of(value, "region"),
-        custom_domain: text_of(value, "customDomain"),
+        custom_domain: text_of(value, "customDomain").or_else(|| text_of(value, "custom_domain")),
         request_payer,
         connect_timeout_ms,
         list_object_num: value
             .get("listObjectNum")
             .and_then(Value::as_u64)
             .map(|count| count as u32),
+        provider,
+        accelerate,
     })
 }
 
-fn region_endpoint(region: &str) -> String {
-    let trimmed = region.trim();
-    if trimmed.starts_with("oss-") {
-        format!("{trimmed}.aliyuncs.com")
-    } else {
-        format!("oss-{trimmed}.aliyuncs.com")
-    }
+fn region_endpoint(provider: ProviderKind, region: &str) -> String {
+    provider.region_endpoint(region)
 }
 
 fn is_local_host(host: &str) -> bool {
@@ -137,11 +152,12 @@ fn is_local_host(host: &str) -> bool {
 }
 
 fn endpoint_for(account: &AccountArgs) -> EndpointConfig {
+    let provider = account.provider;
     let fallback = account
         .region
         .as_deref()
-        .map(region_endpoint)
-        .unwrap_or_else(|| "oss-cn-hangzhou.aliyuncs.com".to_string());
+        .map(|region| region_endpoint(provider, region))
+        .unwrap_or_else(|| provider.control_endpoint(provider.default_region()));
     let raw = account
         .endpoint
         .clone()
@@ -154,7 +170,17 @@ fn endpoint_for(account: &AccountArgs) -> EndpointConfig {
         .trim_end_matches('/')
         .to_string();
 
-    let mut config = EndpointConfig::new(host);
+    let region = account
+        .region
+        .clone()
+        .or_else(|| provider.region_from_endpoint(&host));
+
+    let mut config = EndpointConfig::new(host)
+        .with_provider(provider)
+        .with_accelerate(account.accelerate);
+    if let Some(region) = region {
+        config = config.with_region(region);
+    }
     if let Some(domain) = &account.custom_domain {
         if !is_local_host(domain) {
             config = config.with_custom_domain(domain.clone());
@@ -163,7 +189,42 @@ fn endpoint_for(account: &AccountArgs) -> EndpointConfig {
     config
 }
 
+fn validate_account(account: &AccountArgs) -> Result<(), AppError> {
+    let capabilities = account.provider.capabilities();
+    if account.request_payer && !capabilities.request_payer {
+        return Err(AppError::Unsupported(
+            "request payer is not supported by this provider".to_string(),
+        ));
+    }
+    if account.accelerate && !capabilities.transfer_accelerate {
+        return Err(AppError::Unsupported(
+            "transfer acceleration is not supported by this provider".to_string(),
+        ));
+    }
+    if account.custom_domain.is_some() && !capabilities.custom_domain {
+        return Err(AppError::Unsupported(
+            "custom domain is not supported by this provider".to_string(),
+        ));
+    }
+    if !account.provider.is_aliyun() && account.region.is_none() && account.endpoint.is_none() {
+        return Err(AppError::InvalidArg(
+            "region is required for this provider".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_s3_accelerate(account: &AccountArgs, bucket: &str) -> Result<(), AppError> {
+    if account.provider == ProviderKind::AwsS3 && account.accelerate && bucket.contains('.') {
+        return Err(AppError::InvalidArg(
+            "S3 transfer acceleration does not support bucket names containing '.'".to_string(),
+        ));
+    }
+    Ok(())
+}
+
 fn build_client(account: &AccountArgs) -> Result<OssClient, AppError> {
+    validate_account(account)?;
     let http = HttpClient::new(HttpConfig {
         connect_timeout: std::time::Duration::from_millis(account.connect_timeout_ms),
         request_timeout: std::time::Duration::from_secs(30),
@@ -177,7 +238,12 @@ fn build_client(account: &AccountArgs) -> Result<OssClient, AppError> {
     if let Some(token) = &account.security_token {
         credentials = credentials.with_security_token(token.clone());
     }
-    Ok(OssClient::new(http, credentials, endpoint_for(account)))
+    Ok(OssClient::with_provider(
+        http,
+        credentials,
+        endpoint_for(account),
+        account.provider,
+    ))
 }
 
 #[tauri::command]
@@ -224,6 +290,9 @@ pub async fn oss_list_files(args: Vec<Value>) -> Envelope<Value> {
         Some(value) => value.to_string(),
         None => return fail(&AppError::InvalidArg("bucket is required".to_string())),
     };
+    if let Err(error) = validate_s3_accelerate(&account, &bucket) {
+        return fail(&error);
+    }
     let prefix = strings.get(2).cloned().unwrap_or_default();
     let marker = strings.get(3).cloned().unwrap_or_default();
 
@@ -264,16 +333,19 @@ fn prepare_bucket_key(args: &[Value]) -> Result<(AccountArgs, String, String), A
     if account.region.is_none() && !region.is_empty() {
         account.region = Some(region);
     }
+    validate_s3_accelerate(&account, &bucket)?;
     Ok((account, bucket, key))
 }
 
 fn meta_envelope(
+    provider: ProviderKind,
     meta: oss::probe::ObjectMeta,
     headers: std::collections::BTreeMap<String, String>,
 ) -> Value {
     let mut metadata = serde_json::Map::new();
+    let meta_prefix = provider.meta_prefix();
     for (name, value) in &headers {
-        if let Some(suffix) = name.strip_prefix("x-oss-meta-") {
+        if let Some(suffix) = name.strip_prefix(meta_prefix) {
             metadata.insert(suffix.to_string(), Value::String(value.clone()));
         }
     }
@@ -285,7 +357,9 @@ fn meta_envelope(
         "ContentLanguage": headers.get("content-language").cloned(),
         "Expires": headers.get("expires").cloned(),
         "Metadata": Value::Object(metadata),
-        "Restore": headers.get("x-oss-restore").cloned(),
+        "Restore": provider
+            .restore_header()
+            .and_then(|name| headers.get(name).cloned()),
         "StorageClass": meta.storage_class,
         "ContentLength": meta.content_length,
         "LastModified": meta.last_modified,
@@ -305,7 +379,7 @@ async fn load_meta(args: Vec<Value>) -> Envelope<Value> {
         Err(error) => return fail(&error),
     };
     match client.head_object_detail(&bucket, &key).await {
-        Ok((meta, headers)) => Envelope::ok(meta_envelope(meta, headers)),
+        Ok((meta, headers)) => Envelope::ok(meta_envelope(account.provider, meta, headers)),
         Err(error) => fail(&error),
     }
 }
@@ -347,6 +421,7 @@ fn prepare_bucket_only(args: &[Value]) -> Result<(AccountArgs, String), AppError
     if account.region.is_none() && !region.is_empty() {
         account.region = Some(region);
     }
+    validate_s3_accelerate(&account, &bucket)?;
     Ok((account, bucket))
 }
 
@@ -759,6 +834,7 @@ fn prepare_bucket_prefix(args: &[Value]) -> Result<(AccountArgs, String, String)
     if account.region.is_none() && !region.is_empty() {
         account.region = Some(region);
     }
+    validate_s3_accelerate(&account, &bucket)?;
     Ok((account, bucket, prefix))
 }
 
@@ -1046,6 +1122,11 @@ pub async fn oss_list_all_custom_domains(args: Vec<Value>) -> Envelope<Vec<Strin
         Ok(value) => value,
         Err(error) => return fail(&error),
     };
+    if !account.provider.capabilities().custom_domain {
+        return fail(&AppError::Unsupported(
+            "custom domain is not supported by this provider".to_string(),
+        ));
+    }
     let client = match build_client(&account) {
         Ok(value) => value,
         Err(error) => return fail(&error),
@@ -1066,6 +1147,11 @@ pub async fn oss_list_usable_accelarate_domains(args: Vec<Value>) -> Envelope<Ve
         Ok(value) => value,
         Err(error) => return fail(&error),
     };
+    if !account.provider.capabilities().transfer_accelerate {
+        return fail(&AppError::Unsupported(
+            "transfer acceleration is not supported by this provider".to_string(),
+        ));
+    }
     let client = match build_client(&account) {
         Ok(value) => value,
         Err(error) => return fail(&error),
@@ -1120,5 +1206,63 @@ mod pick_account_tests {
     fn missing_credentials_errors() {
         let args = vec![json!({"region":"oss-cn-hangzhou"})];
         assert_eq!(pick_account(&args).unwrap_err().code(), "INVALID_ARG");
+    }
+
+    #[test]
+    fn provider_defaults_to_aliyun() {
+        let args = vec![json!({"id":"AK","secret":"SK"})];
+        let account = pick_account(&args).unwrap();
+        assert_eq!(account.provider.id(), "aliyun_oss");
+        assert!(!account.accelerate);
+    }
+
+    #[test]
+    fn parses_provider_and_accelerate() {
+        let args = vec![json!({
+            "id":"AK",
+            "secret":"SK",
+            "provider":"tencent_cos",
+            "accelerate":"YES"
+        })];
+        let account = pick_account(&args).unwrap();
+        assert_eq!(account.provider.id(), "tencent_cos");
+        assert!(account.accelerate);
+    }
+
+    #[test]
+    fn unknown_provider_is_rejected() {
+        let args = vec![json!({"id":"AK","secret":"SK","provider":"unknown"})];
+        assert_eq!(pick_account(&args).unwrap_err().code(), "INVALID_ARG");
+    }
+
+    #[test]
+    fn cos_rejects_request_payer_before_request() {
+        let args = vec![json!({
+            "id":"AK",
+            "secret":"SK",
+            "provider":"tencent_cos",
+            "region":"ap-guangzhou",
+            "requestpaystatus":"YES"
+        })];
+        let account = pick_account(&args).unwrap();
+        assert_eq!(validate_account(&account).unwrap_err().code(), "UNSUPPORTED");
+    }
+
+    #[test]
+    fn s3_rejects_accelerate_for_dotted_bucket() {
+        let args = vec![json!({
+            "id":"AK",
+            "secret":"SK",
+            "provider":"aws_s3",
+            "region":"us-east-1",
+            "accelerate":true
+        })];
+        let account = pick_account(&args).unwrap();
+        assert_eq!(
+            validate_s3_accelerate(&account, "my.bucket")
+                .unwrap_err()
+                .code(),
+            "INVALID_ARG"
+        );
     }
 }

@@ -10,33 +10,33 @@
     },
     {
       "file": "app/renderer/stores/transfer.js",
-      "lines": 865,
+      "lines": 861,
       "batch": "6e-未纳入",
-      "reason": "Q-2 默认不纳入（transfer store 拆分为后续项），长期豁免；本批次新增订阅异步信封退订、登出清理与上传完成事件"
+      "reason": "Q-2 默认不纳入（transfer store 拆分为后续项），长期豁免；本批次抽出进度序列化到 services/transfer-progress.js，行数下调"
     },
     {
       "file": "app/renderer/pages/FilesPage.vue",
-      "lines": 692,
+      "lines": 682,
       "batch": "6e-未纳入",
-      "reason": "Q-2 默认不纳入（页面 composable 抽离为后续项），长期豁免；本批次新增上传完成自动刷新与单文件预设路径探测"
+      "reason": "Q-2 默认不纳入（页面 composable 抽离为后续项），长期豁免；本批次抽出上传入口到 composables/useFilesUpload.js 并统一清理定时器，行数下调"
     },
     {
       "file": "node/i18n/ja-JP.js",
-      "lines": 608,
+      "lines": 620,
       "batch": "不计入",
-      "reason": "语言资源表（本批次新增登录页 17 组 login.* 与 CRC/错误边界等 key）"
+      "reason": "语言资源表（本批次新增服务商切换、登录页与错误友好化文案 key）"
     },
     {
       "file": "node/i18n/en-US.js",
-      "lines": 605,
+      "lines": 617,
       "batch": "不计入",
-      "reason": "语言资源表（本批次新增登录页 17 组 login.* 与 CRC/错误边界等 key）"
+      "reason": "语言资源表（本批次新增服务商切换、登录页与错误友好化文案 key）"
     },
     {
       "file": "node/i18n/zh-CN.js",
-      "lines": 585,
+      "lines": 597,
       "batch": "不计入",
-      "reason": "语言资源表（本批次新增登录页 17 组 login.* 与 CRC/错误边界等 key）"
+      "reason": "语言资源表（本批次新增服务商切换、登录页与错误友好化文案 key）"
     },
     {
       "file": "app/renderer/styles/vscode-theme.css",

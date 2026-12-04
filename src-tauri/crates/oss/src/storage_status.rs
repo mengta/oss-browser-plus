@@ -48,13 +48,17 @@ impl OssClient {
         bucket: &str,
         items: &mut [Value],
     ) -> Result<(), AppError> {
+        let provider = self.provider();
+        let restore_header = provider
+            .restore_header()
+            .ok_or_else(|| AppError::Unsupported("restore is not supported".to_string()))?;
         for item in items.iter_mut() {
             let is_file = item.get("isFile").and_then(Value::as_bool).unwrap_or(false);
             let storage_class = item
                 .get("storageClass")
                 .and_then(Value::as_str)
                 .unwrap_or("");
-            if !is_file || !storage_class.eq_ignore_ascii_case("Archive") {
+            if !is_file || !provider.supports_archive_class(storage_class) {
                 continue;
             }
             let Some(path) = item.get("path").and_then(Value::as_str).map(str::to_string) else {
@@ -62,7 +66,7 @@ impl OssClient {
             };
             match self.head_object_detail(bucket, &path).await {
                 Ok((_, headers)) => {
-                    let (status, expiry) = storage_status_of(headers.get("x-oss-restore"));
+                    let (status, expiry) = storage_status_of(headers.get(restore_header));
                     item["storageStatus"] = json!(status);
                     if let Some(expiry) = expiry {
                         item["expired_time"] = json!(expiry);

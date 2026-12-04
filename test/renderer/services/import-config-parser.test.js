@@ -57,6 +57,7 @@ describe('import-config-parser', () => {
       osspath: 'Preset OSS Path',
       region: 'Region',
       eptpl: 'Endpoint',
+      provider: 'Provider',
       desc: 'Description',
     });
   });

@@ -140,9 +140,18 @@ impl OssClient {
     }
 
     pub async fn create_bucket(&self, bucket: &str, acl: Option<&str>) -> Result<(), AppError> {
+        if !self.provider().capabilities().bucket_acl {
+            return Err(AppError::Unsupported(
+                "bucket ACL is not supported by this provider".to_string(),
+            ));
+        }
         let mut headers = BTreeMap::new();
         if let Some(acl) = acl {
-            headers.insert("x-oss-acl".to_string(), acl.to_string());
+            let acl_header = self
+                .provider()
+                .acl_header()
+                .ok_or_else(|| AppError::Unsupported("ACL is not supported".to_string()))?;
+            headers.insert(acl_header.to_string(), acl.to_string());
         }
         let client = self.for_bucket(bucket);
         let response = client

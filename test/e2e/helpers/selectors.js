@@ -22,12 +22,22 @@ module.exports = {
   loginFeature: '[data-testid="login-feature"]',
   loginStatus: '[data-testid="login-status"]',
   loginProvider: '[data-testid="login-provider"]',
+  loginProviderSelect: '[data-testid="login-provider-select"]',
+
+  loginRegion: '[data-testid="login-region"]',
+  loginStoken: '[data-testid="login-stoken"]',
+  loginTempCredential: '[data-testid="login-temp-credential"]',
+  loginAccelerate: '[data-testid="login-accelerate"]',
+  loginRequestPay: '[data-testid="login-requestpay"]',
+  loginEndpointType: '[data-testid="login-endpoint-type"]',
   loginTabAk: '[data-testid="login-tab-ak"]',
   loginTabToken: '[data-testid="login-tab-token"]',
   loginTokenForm: '[data-testid="auth-token-form"]',
   loginCredentialForm: '[data-testid="credential-form"]',
   logoutBtn: '[data-testid="topbar-logout"]',
   logoutConfirm: '[data-testid="dialog-ok"]',
+  topbarProvider: '[data-testid="topbar-provider"]',
+  topbarSwitchProvider: '[data-testid="topbar-switch-provider"]',
   langSettings: '[data-testid="topbar-lang"]',
 
   // 视图切换（B3-20：Vue ListViewOptions）

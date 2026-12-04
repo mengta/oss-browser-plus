@@ -116,6 +116,11 @@ import { useFilesStore } from '../../../stores/files.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useBootstrapStore } from '../../../stores/bootstrap.js';
 import { useUiStore } from '../../../stores/ui.js';
+import {
+  getProvider,
+  resolveProviderId,
+  unifyStorageClass,
+} from '../../../services/providers.js';
 
 const props = defineProps({
   pastePending: { type: Boolean, default: false },
@@ -151,9 +156,17 @@ const showMore = ref(false);
 const isMac = computed(() => (bootstrapStore.snapshot && bootstrapStore.snapshot.platform) === 'darwin');
 const isSts = computed(() => {
   const id = (authStore.info && authStore.info.id) || '';
-  return id.indexOf('STS.') === 0;
+  if (resolveProviderId(authStore.info && authStore.info.provider) === 'aliyun_oss') {
+    return id.indexOf('STS.') === 0;
+  }
+  return !!String((authStore.info && authStore.info.stoken) || '').trim();
 });
 const readOnly = computed(() => (authStore.info && authStore.info.privilege) === 'readOnly');
+const providerId = computed(() => resolveProviderId(authStore.info && authStore.info.provider));
+const capabilities = computed(() => getProvider(providerId.value).capabilities);
+function isArchive(item) {
+  return unifyStorageClass(providerId.value, item && item.storageClass) === 'ARCHIVE';
+}
 
 const selHas = computed(() => filesStore.selectedList.length > 0);
 const single = computed(() => filesStore.selectedList.length === 1);
@@ -162,16 +175,18 @@ const singleDir = computed(() => single.value && filesStore.selectedList[0].isFo
 
 const canRename = computed(() => {
   const it = filesStore.selectedList[0];
-  return single.value && it && it.storageClass !== 'Archive' && !readOnly.value;
+  return single.value && it && !isArchive(it) && !readOnly.value;
 });
-const canAcl = computed(() => singleFile.value && !readOnly.value);
+const canAcl = computed(() => capabilities.value.objectAcl && singleFile.value && !readOnly.value);
 const canGrantToken = computed(() => singleDir.value && !isSts.value);
 const canAddress = computed(() => singleFile.value && !isSts.value);
 const canHeaders = computed(() => selHas.value && filesStore.selectedList.every((it) => !it.isFolder));
-const canRestoreAny = computed(() => filesStore.selectedList.some((it) => !it.isFolder));
+const canRestoreAny = computed(() =>
+  capabilities.value.restore && filesStore.selectedList.some((it) => !it.isFolder && isArchive(it) && it.storageStatus !== 3)
+);
 const canSymlink = computed(() => {
   const it = filesStore.selectedList[0];
-  return singleFile.value && it && it.type !== 'Symlink';
+  return capabilities.value.symlink && singleFile.value && it && it.type !== 'Symlink';
 });
 
 const countTip = computed(() => t('search.files.num_msg', { num: filesStore.items.length }));

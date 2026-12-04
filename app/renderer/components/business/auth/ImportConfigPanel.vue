@@ -11,7 +11,7 @@
     <div class="ic-preview">
       <div v-for="(value, key) in parsed" :key="key" class="ic-row" :data-testid="'ic-row-' + key">
         <span class="ic-label">{{ fieldLabel(key) }}</span>
-        <code class="ic-value">{{ key === 'secret' && !showSecret ? maskSecret(value) : value }}</code>
+        <code class="ic-value">{{ displayValue(key, value) }}</code>
       </div>
     </div>
     <p v-if="parseError" class="ic-error" data-testid="ic-error">{{ parseError }}</p>
@@ -27,6 +27,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parse, FIELD_LABELS } from '../../../services/import-config-parser.js';
+import { getProvider } from '../../../services/providers.js';
 import { maskSecret } from '../../../services/formatters.js';
 import { useToastStore } from '../../../stores/toast.js';
 
@@ -62,6 +63,13 @@ function doImport() {
 
 function fieldLabel(key) {
   return FIELD_LABELS[key] || key;
+}
+
+function displayValue(key, value) {
+  if (key === 'provider') {
+    return t(getProvider(value).nameKey);
+  }
+  return key === 'secret' && !showSecret.value ? maskSecret(value) : value;
 }
 
 function readClipboard() {

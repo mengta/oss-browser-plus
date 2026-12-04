@@ -22,6 +22,7 @@ fn build_snapshot(case_input: &Value) -> TaskSnapshot {
         crc64_str: None,
         hash_crc64ecma: None,
         retry_times: extra["retryTimes"].as_u64().map(|value| value as u32),
+        provider: None,
     }
 }
 

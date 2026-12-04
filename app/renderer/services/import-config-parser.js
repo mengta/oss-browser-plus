@@ -13,9 +13,12 @@
   var FIELD_ALIASES = {
     accesskeyid: 'id',
     accesskey: 'id',
+    secretid: 'id',
     accesskeysecret: 'secret',
     secretaccesskey: 'secret',
+    secretkey: 'secret',
     securitytoken: 'stoken',
+    sessiontoken: 'stoken',
     ststoken: 'stoken',
     stoken: 'stoken',
     osspath: 'osspath',
@@ -25,6 +28,10 @@
     regionid: 'region',
     endpoint: 'eptpl',
     eptpl: 'eptpl',
+    provider: 'provider',
+    providerid: 'provider',
+    serviceprovider: 'provider',
+    vendor: 'provider',
     desc: 'desc',
     description: 'desc',
     remark: 'desc'
@@ -37,8 +44,30 @@
     osspath: 'Preset OSS Path',
     region: 'Region',
     eptpl: 'Endpoint',
+    provider: 'Provider',
     desc: 'Description'
   };
+
+  var PROVIDER_ALIASES = {
+    aliyun: 'aliyun_oss',
+    aliyunoss: 'aliyun_oss',
+    oss: 'aliyun_oss',
+    阿里云: 'aliyun_oss',
+    cos: 'tencent_cos',
+    tencent: 'tencent_cos',
+    tencentcos: 'tencent_cos',
+    腾讯云: 'tencent_cos',
+    aws: 'aws_s3',
+    s3: 'aws_s3',
+    amazons3: 'aws_s3',
+    亚马逊: 'aws_s3'
+  };
+
+  // 仅归一化显式声明的服务商；未知值不猜测，交由调用方按当前服务商处理。
+  function normalizeProvider(value) {
+    var key = String(value || '').trim().toLowerCase().replace(/[\s_-]/g, '');
+    return PROVIDER_ALIASES[key] || '';
+  }
 
   function normalizeKey(key) {
     return String(key)
@@ -184,6 +213,15 @@
     if (!data.id) { missing.push(FIELD_LABELS.id); }
     if (!data.secret) { missing.push(FIELD_LABELS.secret); }
     if (missing.length) { return { error: 'missing', fields: missing }; }
+
+    if (data.provider) {
+      var provider = normalizeProvider(data.provider);
+      if (provider) {
+        data.provider = provider;
+      } else {
+        delete data.provider;
+      }
+    }
 
     return { type: type, data: data };
   }

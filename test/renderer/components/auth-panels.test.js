@@ -140,7 +140,7 @@ describe('AkHistoriesPanel', () => {
     const rowA = rows.find((r) => r.find('.akh-id').text() === 'A');
     const rowB = rows.find((r) => r.find('.akh-id').text() === 'B');
 
-    expect(wrapper.findAll('.akh-head > span').length).toBe(6);
+    expect(wrapper.findAll('.akh-head > span').length).toBe(7);
     expect(rowA.element.firstElementChild.contains(rowA.find('[data-testid="akh-desc"]').element)).toBe(true);
     expect(rowA.find('[data-testid="akh-desc"]').text()).toBe(longDesc);
     expect(rowB.find('[data-testid="akh-desc"]').text()).toBe('-');

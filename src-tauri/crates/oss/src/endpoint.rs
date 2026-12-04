@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use osb_core::AppError;
 
+use crate::provider::ProviderKind;
 use crate::signer_v1::{percent_encode_component, percent_encode_path};
 
 pub const ACCELERATE_HOST: &str = "oss-accelerate.aliyuncs.com";
@@ -17,6 +18,8 @@ pub struct EndpointConfig {
     pub internal: bool,
     pub path_style: bool,
     pub secure: bool,
+    pub provider: ProviderKind,
+    pub region: Option<String>,
 }
 
 impl EndpointConfig {
@@ -29,7 +32,19 @@ impl EndpointConfig {
             internal: false,
             path_style: false,
             secure: true,
+            provider: ProviderKind::AliyunOss,
+            region: None,
         }
+    }
+
+    pub fn with_provider(mut self, provider: ProviderKind) -> Self {
+        self.provider = provider;
+        self
+    }
+
+    pub fn with_region(mut self, region: impl Into<String>) -> Self {
+        self.region = Some(region.into());
+        self
     }
 
     pub fn with_bucket(mut self, bucket: impl Into<String>) -> Self {
@@ -83,9 +98,16 @@ pub fn host(config: &EndpointConfig) -> String {
         return domain.clone();
     }
     let base = if config.accelerate {
-        ACCELERATE_HOST.to_string()
-    } else if config.internal && config.endpoint.ends_with(PUBLIC_SUFFIX) {
-        config.endpoint.replace(PUBLIC_SUFFIX, INTERNAL_SUFFIX)
+        config
+            .provider
+            .accelerate_host()
+            .map(str::to_string)
+            .unwrap_or_else(|| config.endpoint.clone())
+    } else if config.internal {
+        config
+            .provider
+            .internal_host(&config.endpoint)
+            .unwrap_or_else(|| config.endpoint.clone())
     } else {
         config.endpoint.clone()
     };

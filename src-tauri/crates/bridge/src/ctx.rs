@@ -6,6 +6,10 @@ fn default_connect_timeout() -> i64 {
     60_000
 }
 
+fn default_provider() -> String {
+    "aliyun_oss".to_string()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AccountCtx {
     #[serde(rename = "accessKeyId")]
@@ -44,6 +48,10 @@ pub struct AccountCtx {
         skip_serializing_if = "Option::is_none"
     )]
     pub list_object_num: Option<i64>,
+    #[serde(default = "default_provider")]
+    pub provider: String,
+    #[serde(default)]
+    pub accelerate: bool,
 }
 
 impl AccountCtx {
@@ -87,6 +95,9 @@ impl AccountCtx {
 
     pub fn bucket_endpoint(&self, bucket: &str, default_endpoint: &str) -> String {
         if let Some(domain) = &self.custom_domain {
+            if self.provider != "aliyun_oss" {
+                return format!("https://{domain}/{bucket}");
+            }
             return format!("https://{bucket}.{domain}");
         }
         if let Some(endpoint) = &self.endpoint {

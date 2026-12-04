@@ -14,6 +14,11 @@ fn restore_subresource() -> BTreeMap<String, String> {
 
 impl OssClient {
     pub async fn restore_file(&self, bucket: &str, key: &str, days: u32) -> Result<(), AppError> {
+        if !self.provider().capabilities().restore {
+            return Err(AppError::Unsupported(
+                "restore is not supported by this provider".to_string(),
+            ));
+        }
         if days == 0 {
             return Err(AppError::InvalidArg(
                 "restore days must be greater than 0".to_string(),

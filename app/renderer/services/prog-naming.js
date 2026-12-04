@@ -1,5 +1,5 @@
-// 等价 Angular ProgNaming（credential-security I-4 / D-6）：
-// sha256 前 16 hex 脱敏命名 + legacy 明文兼容名。digest 白名单同步返回。
+// 进度文件命名：OSS 保持 sha256(ak) 旧命名；COS/S3 使用 sha256(provider + ':' + ak)，
+// 避免同一 AK 在不同服务商之间串用断点。legacy 明文名仅用于 OSS 兼容迁移。
 function sha256Hex(text) {
   const api =
     typeof window !== 'undefined' && window.ossBrowser
@@ -12,8 +12,14 @@ function sha256Hex(text) {
   return res && res.ok ? res.data : '';
 }
 
-export function newProgFileName(prefix, ak) {
-  const hash = sha256Hex(String(ak == null ? '' : ak));
+function progressKey(ak, provider) {
+  const id = String(ak == null ? '' : ak);
+  const pid = String(provider || 'aliyun_oss');
+  return pid === 'aliyun_oss' ? id : pid + ':' + id;
+}
+
+export function newProgFileName(prefix, ak, provider) {
+  const hash = sha256Hex(progressKey(ak, provider));
   return prefix + hash.slice(0, 16) + '.json';
 }
 

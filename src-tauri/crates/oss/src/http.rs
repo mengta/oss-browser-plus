@@ -10,6 +10,16 @@ pub const REQUEST_ID_HEADER: &str = "x-oss-request-id";
 pub const EC_CODE_HEADER: &str = "x-oss-ec";
 pub const HOST_ID_HEADER: &str = "x-oss-host-id";
 
+const REQUEST_ID_HEADERS: [&str; 3] = ["x-oss-request-id", "x-cos-request-id", "x-amz-request-id"];
+const EC_CODE_HEADERS: [&str; 2] = ["x-oss-ec", "x-cos-ec"];
+const HOST_ID_HEADERS: [&str; 2] = ["x-oss-host-id", "x-cos-host-id"];
+
+fn first_header(headers: &BTreeMap<String, String>, names: &[&str]) -> Option<String> {
+    names
+        .iter()
+        .find_map(|name| headers.get(*name).cloned())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpConfig {
     pub connect_timeout: Duration,
@@ -177,9 +187,9 @@ impl HttpClient {
 
 pub fn error_meta(response: &OssResponse) -> ErrorMeta {
     ErrorMeta {
-        request_id: response.headers.get(REQUEST_ID_HEADER).cloned(),
-        ec_code: response.headers.get(EC_CODE_HEADER).cloned(),
-        host_id: response.headers.get(HOST_ID_HEADER).cloned(),
+        request_id: first_header(&response.headers, &REQUEST_ID_HEADERS),
+        ec_code: first_header(&response.headers, &EC_CODE_HEADERS),
+        host_id: first_header(&response.headers, &HOST_ID_HEADERS),
         status_code: Some(response.status),
     }
 }
@@ -223,13 +233,13 @@ pub fn oss_error_detail(status: u16, body: &[u8]) -> String {
 pub fn oss_error_detail_response(response: &OssResponse) -> String {
     let mut detail = oss_error_detail(response.status, &response.body);
     if detail == format!("HTTP {} from OSS", response.status) {
-        if let Some(ec_code) = response.headers.get(EC_CODE_HEADER) {
+        if let Some(ec_code) = first_header(&response.headers, &EC_CODE_HEADERS) {
             detail.push_str(&format!(" (EC={ec_code})"));
         }
-        if let Some(request_id) = response.headers.get(REQUEST_ID_HEADER) {
+        if let Some(request_id) = first_header(&response.headers, &REQUEST_ID_HEADERS) {
             detail.push_str(&format!(" (RequestId={request_id})"));
         }
-        if let Some(host_id) = response.headers.get(HOST_ID_HEADER) {
+        if let Some(host_id) = first_header(&response.headers, &HOST_ID_HEADERS) {
             detail.push_str(&format!(" (HostId={host_id})"));
         }
     }

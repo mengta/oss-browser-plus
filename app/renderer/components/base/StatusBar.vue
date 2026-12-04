@@ -10,6 +10,7 @@
     </div>
     <div class="sb-right">
       <span v-if="transferCount > 0" class="sb-item" data-testid="status-transfer">⇅ {{ transferCount }}</span>
+      <span v-if="providerText" class="sb-item" data-testid="status-provider">{{ providerText }}</span>
       <span v-if="region" class="sb-item" data-testid="status-region">{{ region }}</span>
       <span class="sb-item" data-testid="status-locale">{{ localeText }}</span>
       <span class="sb-item" data-testid="status-version">v{{ version }}</span>
@@ -26,8 +27,9 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useBootstrapStore } from '../../stores/bootstrap.js';
 import { useFilesStore } from '../../stores/files.js';
 import { useTransferStore } from '../../stores/transfer.js';
+import { getProvider, resolveProviderId } from '../../services/providers.js';
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 const bootstrapStore = useBootstrapStore();
@@ -35,6 +37,11 @@ const filesStore = useFilesStore();
 const transferStore = useTransferStore();
 
 const loggedIn = computed(() => authStore.isLoggedIn);
+const providerText = computed(() => {
+  if (route.name === 'login' || !authStore.isLoggedIn) return '';
+  const id = resolveProviderId(authStore.info && authStore.info.provider);
+  return t(getProvider(id).nameKey);
+});
 const version = computed(() => (bootstrapStore.snapshot && bootstrapStore.snapshot.appVersion) || '');
 const region = computed(() => {
   if (route.name === 'login') return '';

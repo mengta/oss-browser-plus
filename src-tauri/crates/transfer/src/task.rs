@@ -112,6 +112,8 @@ pub struct TaskSnapshot {
     pub hash_crc64ecma: Option<String>,
     #[serde(rename = "retryTimes", skip_serializing_if = "Option::is_none")]
     pub retry_times: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -130,6 +132,7 @@ pub struct Task {
     pub crc64_str: Option<String>,
     pub hash_crc64ecma: Option<String>,
     pub retry_times: u32,
+    pub provider: Option<String>,
     percent_floor: u32,
 }
 
@@ -151,6 +154,7 @@ impl Task {
             crc64_str: self.crc64_str.clone(),
             hash_crc64ecma: self.hash_crc64ecma.clone(),
             retry_times: None,
+            provider: self.provider.clone(),
         }
     }
 
@@ -238,6 +242,7 @@ impl Registry {
             crc64_str: None,
             hash_crc64ecma: None,
             retry_times: 0,
+            provider: None,
             percent_floor: 0,
         };
         inner.tasks.insert(id.clone(), task);
@@ -305,6 +310,10 @@ impl Registry {
 
     pub fn set_retry(&self, task_id: &str, retry_times: u32) -> Result<(), AppError> {
         self.with_task(task_id, |task| task.retry_times = retry_times)
+    }
+
+    pub fn set_provider(&self, task_id: &str, provider: &str) -> Result<(), AppError> {
+        self.with_task(task_id, |task| task.provider = Some(provider.to_string()))
     }
 
     pub fn snapshot_of(&self, task_id: &str) -> Option<TaskSnapshot> {

@@ -163,6 +163,12 @@ import CardThumb from '../../base/CardThumb.vue';
 import EmptyState from '../../base/EmptyState.vue';
 import BottomLoader from '../base/BottomLoader.vue';
 import { useFilesStore } from '../../../stores/files.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import {
+  getProvider,
+  resolveProviderId,
+  unifyStorageClass,
+} from '../../../services/providers.js';
 import { getFileType } from '../../../services/file-type.js';
 import { sizeFormat } from '../../../services/file-size.js';
 import { formatDateTime } from '../../../services/formatters.js';
@@ -174,6 +180,19 @@ const ROW_HEIGHT = 32;
 
 const { t } = useI18n();
 const filesStore = useFilesStore();
+const authStore = useAuthStore();
+const providerId = computed(() => resolveProviderId(authStore.info && authStore.info.provider));
+const capabilities = computed(() => getProvider(providerId.value).capabilities);
+function isArchive(item) {
+  return unifyStorageClass(providerId.value, item && item.storageClass) === 'ARCHIVE';
+}
+
+function storageLabel(raw) {
+  if (providerId.value === 'aliyun_oss') {
+    return raw || 'Standard';
+  }
+  return unifyStorageClass(providerId.value, raw) || 'STANDARD';
+}
 const emit = defineEmits(['preview', 'action', 'contextmenu', 'spacer-contextmenu']);
 
 // P5（R-P5-01/02/04）：列表视图窗口化 + 行数据一次性预计算
@@ -199,7 +218,7 @@ const renderRows = computed(() => {
       icon: iconOf(item),
       shortName: shortName(item.name),
       sizeText: item.isFolder ? '' : sizeFormat(item.size),
-      storageText: item.isFolder ? '—' : item.storageClass || 'Standard',
+      storageText: item.isFolder ? '—' : storageLabel(item.storageClass),
       timeText: item.isFolder ? '' : formatTime(item.lastModified),
       canAddress: canGetAddress(item),
       canDownload: canDownload(item),
@@ -270,7 +289,7 @@ function isImage(item) {
 function iconOf(item) {
   if (!item) return { name: 'file', cls: '', tip: '' };
   if (item.storageStatus === 2) return { name: 'hourglass', cls: 'text-warning', tip: t('restore') };
-  if (item.storageClass === 'Archive' && item.storageStatus !== 3) {
+  if (isArchive(item) && item.storageStatus !== 3) {
     return { name: 'file', cls: 'text-muted', tip: '' };
   }
   if (item.isFolder) return { name: 'folder', cls: 'text-folder', tip: '' };
@@ -280,16 +299,16 @@ function iconOf(item) {
 }
 
 function canGetAddress(item) {
-  return !item.isFolder && (item.storageClass !== 'Archive' || item.storageStatus === 3);
+  return !item.isFolder && (!isArchive(item) || item.storageStatus === 3);
 }
 
 // 原版语义保持：目录也显示下载入口（file-list.html:133-139 未判 isFolder）
 function canDownload(item) {
-  return item.storageClass !== 'Archive' || item.storageStatus === 3;
+  return !isArchive(item) || item.storageStatus === 3;
 }
 
 function canRestore(item) {
-  return !item.isFolder && item.storageClass === 'Archive' && item.storageStatus !== 3;
+  return capabilities.value.restore && !item.isFolder && isArchive(item) && item.storageStatus !== 3;
 }
 
 function formatTime(value) {

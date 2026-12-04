@@ -6,6 +6,7 @@ use serde::Serialize;
 
 use crate::client::OssClient;
 use crate::http::{error_meta, HttpClient, OssRequest, OssResponse};
+use crate::provider::ProviderKind;
 
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -57,6 +58,15 @@ fn header(response: &OssResponse, name: &str) -> Option<String> {
 }
 
 pub fn meta_from_response(bucket: &str, key: &str, response: &OssResponse) -> ObjectMeta {
+    meta_from_response_with_provider(ProviderKind::AliyunOss, bucket, key, response)
+}
+
+pub fn meta_from_response_with_provider(
+    provider: ProviderKind,
+    bucket: &str,
+    key: &str,
+    response: &OssResponse,
+) -> ObjectMeta {
     ObjectMeta {
         bucket: bucket.to_string(),
         key: key.to_string(),
@@ -64,7 +74,9 @@ pub fn meta_from_response(bucket: &str, key: &str, response: &OssResponse) -> Ob
             .and_then(|value| value.parse::<u64>().ok()),
         etag: header(response, "etag").map(|value| value.trim_matches('"').to_string()),
         last_modified: header(response, "last-modified"),
-        storage_class: header(response, "x-oss-storage-class"),
+        storage_class: provider
+            .storage_class_header()
+            .and_then(|name| header(response, name)),
     }
 }
 
@@ -75,7 +87,12 @@ impl OssClient {
             .request("HEAD", Some(key), &BTreeMap::new(), BTreeMap::new(), None)
             .await?;
         crate::client::ensure_success(&response)?;
-        Ok(meta_from_response(bucket, key, &response))
+        Ok(meta_from_response_with_provider(
+            self.provider(),
+            bucket,
+            key,
+            &response,
+        ))
     }
 
     pub async fn head_object_detail(
@@ -88,7 +105,10 @@ impl OssClient {
             .request("HEAD", Some(key), &BTreeMap::new(), BTreeMap::new(), None)
             .await?;
         crate::client::ensure_success(&response)?;
-        Ok((meta_from_response(bucket, key, &response), response.headers))
+        Ok((
+            meta_from_response_with_provider(self.provider(), bucket, key, &response),
+            response.headers,
+        ))
     }
 
     pub fn error_meta_of(&self, response: &OssResponse) -> crate::http::ErrorMeta {

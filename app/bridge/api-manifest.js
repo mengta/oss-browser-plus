@@ -361,7 +361,7 @@ module.exports = {
       },
     },
     oss: {
-      note: '所有方法首参为 auth:{accessKeyId,accessKeySecret,securityToken?,region?,endpoint?,cname?}（渲染层薄代理统一注入，preload 不读 localStorage）',
+      note: '所有方法首参为 auth:{accessKeyId,accessKeySecret,securityToken?,region?,endpoint?,cname?,provider?,accelerate?,customDomain?,eptplType?}（渲染层薄代理统一注入，preload 不读 localStorage；provider 缺省 aliyun_oss）',
       methods: {
         createFolder: {
           name: '创建目录',

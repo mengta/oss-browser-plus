@@ -72,7 +72,7 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`, builds **Windows x64 / 
 - `oss-browser-plus-<version>-linux-x64.zip`
 - `oss-browser-plus-<version>-darwin-x64.zip`
 
-Latest release: **v2.0.0** — see [Releases](https://github.com/mengta/oss-browser-plus/releases). Full history: [all-releases.md](all-releases.md).
+Latest release: **v2.0.1** — see [Releases](https://github.com/mengta/oss-browser-plus/releases). Full history: [all-releases.md](all-releases.md).
 
 ## License and credits
 

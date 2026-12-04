@@ -78,6 +78,10 @@ module.exports = {
     "AKs are recorded here after a successful login with \"Remember\" checked",
   "auth.secure": "HTTPS encryption",
   "auth.keepLoggedIn": "Keep me logged in",
+  "auth.tempCredential": "Temporary credentials",
+  "auth.transferAccelerate": "Transfer acceleration",
+  "auth.switchProvider": "Switch provider",
+  "auth.switchProvider.message": "Switch provider? The file page state will be cleared; AK histories and preferences are kept.",
 
   "auth.importConfig": "Import Config",
   "auth.importConfig.hint":
@@ -101,6 +105,11 @@ module.exports = {
   "login.form.title": "Connect a storage account",
   "login.provider": "Provider",
   "login.provider.aliyun": "Alibaba Cloud",
+  "login.provider.tencent": "Tencent Cloud",
+  "login.provider.aws": "Amazon S3",
+  "provider.cos.bucketHint": "COS bucket name must include the APPID, e.g. example-1250000000",
+  "provider.s3.bucketHint": "S3 bucket names must be globally unique and lowercase",
+  "provider.unsupported": "The current provider does not support this capability",
 
   "login.mode": "Sign-in method",
   "login.mode.akDesc": "Connect with AccessKey",
@@ -601,4 +610,7 @@ module.exports = {
   "security.storage.degraded": "System-level encryption is not available in this environment; credentials will be encrypted with a local random key",
   "security.storage.savefailed": "Failed to save credentials, please retry",
   "files.error.noPermission": "Permission denied: this account cannot access this folder or file. Please check the account permissions or switch to an authorized account.",
+  "files.error.notFound": "The resource does not exist or has been deleted",
+  "files.error.invalidArgument": "Invalid request parameters: check the provider, region, and endpoint configuration",
+  "files.error.network": "Network or provider is temporarily unavailable: check your connection, region, and endpoint, then retry",
 };

@@ -4,6 +4,7 @@
     <div class="akh-table">
       <div class="akh-head" aria-hidden="true">
         <span class="akh-ellipsis">{{ t('auth.description') }}</span>
+        <span class="akh-ellipsis">{{ t('login.provider') }}</span>
         <span class="akh-ellipsis">{{ t('ak') }}</span>
         <span class="akh-ellipsis">{{ t('auth.secret') }}</span>
         <span class="akh-ellipsis">{{ t('region') }}</span>
@@ -11,10 +12,11 @@
         <span class="akh-ellipsis">{{ t('actions') }}</span>
       </div>
       <ul class="akh-list">
-        <li v-for="h in filtered" :key="h.id" class="akh-item" data-testid="akh-item">
+        <li v-for="h in filtered" :key="entryKey(h)" class="akh-item" data-testid="akh-item">
           <HintTooltip class="akh-cell" :text="descText(h)" :max-width="260">
             <span class="akh-ellipsis akh-desc" data-testid="akh-desc">{{ descText(h) }}</span>
           </HintTooltip>
+          <span class="akh-provider" data-testid="akh-provider">{{ providerName(h) }}</span>
           <HintTooltip class="akh-cell" :text="String(h.id || '')" :max-width="320">
             <span class="akh-ellipsis akh-id">{{ h.id }}</span>
           </HintTooltip>
@@ -29,7 +31,7 @@
           </HintTooltip>
           <span class="akh-ops">
             <button type="button" class="akh-btn" data-testid="akh-toggle" @click="toggleSecret(h)">
-              {{ showSecrets[h.id] ? t('hide') : t('show') }}
+              {{ showSecrets[entryKey(h)] ? t('hide') : t('show') }}
             </button>
             <button type="button" class="akh-btn" data-testid="akh-use" @click="use(h)">{{ t('use') }}</button>
             <button type="button" class="akh-btn" data-testid="akh-remove" @click="remove(h)">{{ t('delete') }}</button>
@@ -60,6 +62,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useToastStore } from '../../../stores/toast.js';
+import { getProvider } from '../../../services/providers.js';
 import { maskSecret } from '../../../services/formatters.js';
 import BaseModal from '../../base/BaseModal.vue';
 import HintTooltip from '../../base/HintTooltip.vue';
@@ -82,8 +85,17 @@ const filtered = computed(() => {
   return list.value.filter((item) => String(item.id || '').toLowerCase().indexOf(key) >= 0);
 });
 
+function entryKey(item) {
+  return String((item && item.provider) || 'aliyun_oss') + '\0' + String((item && item.id) || '');
+}
+
 function toggleSecret(item) {
-  showSecrets.value = Object.assign({}, showSecrets.value, { [item.id]: !showSecrets.value[item.id] });
+  const key = entryKey(item);
+  showSecrets.value = Object.assign({}, showSecrets.value, { [key]: !showSecrets.value[key] });
+}
+
+function providerName(item) {
+  return t(getProvider(item && item.provider).nameKey);
 }
 
 function regionText(item) {
@@ -101,7 +113,7 @@ function descText(item) {
 }
 
 function secretText(item) {
-  return showSecrets.value[item.id] ? String(item.secret || '') : maskSecret(item.secret);
+  return showSecrets.value[entryKey(item)] ? String(item.secret || '') : maskSecret(item.secret);
 }
 
 function pathText(item) {
@@ -136,9 +148,9 @@ function confirmPending() {
   if (!task) {
     return;
   }
-  if (task.type === 'remove') {
-    auth.removeHistory(task.item.id);
-  } else {
+if (task.type === 'remove') {
+      auth.removeHistory(task.item.provider, task.item.id);
+    } else {
     auth.cleanHistories();
     toast.push(t('auth.clearAKHistories.successMessage'), 'success');
   }
@@ -174,10 +186,10 @@ function confirmPending() {
 .akh-head,
 .akh-item {
   display: grid;
-  grid-template-columns: 100px 124px 118px 84px 170px 168px;
+  grid-template-columns: 96px 88px 124px 118px 84px 170px 168px;
   gap: 8px;
   align-items: center;
-  min-width: 764px;
+  min-width: 852px;
 }
 .akh-head {
   position: sticky;
@@ -217,6 +229,12 @@ function confirmPending() {
 }
 .akh-desc {
   color: var(--vsc-fg);
+}
+.akh-provider {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vsc-fg-muted);
 }
 .akh-id {
   font-family: monospace;

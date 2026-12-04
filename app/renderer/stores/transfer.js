@@ -8,8 +8,14 @@
 import { defineStore } from 'pinia';
 import { newProgFileName, legacyProgFileName } from '../services/prog-naming.js';
 import { ossClient } from '../services/oss-client.js';
+import {
+  getProvider,
+  resolveProviderId,
+  providerEndpointTemplate,
+} from '../services/providers.js';
 import { useSettingsStore } from './settings.js';
 import { useAuthStore } from './auth.js';
+import { serializeUploads, serializeDownloads } from '../services/transfer-progress.js';
 
 const SAVE_PROG_PREFIX = 'upprog_';
 const SAVE_DOWN_PREFIX = 'downprog_';
@@ -27,18 +33,38 @@ function unwrap(res) {
 }
 
 function buildAuthPayload(auth, region, eptpl) {
-  const ept = eptpl || 'https://{region}.aliyuncs.com';
-  const endpoint = ept.replace('{region}', region || 'oss-cn-hangzhou');
+  const providerId = resolveProviderId(auth && auth.provider);
+  const provider = getProvider(providerId);
+  const ept = eptpl || providerEndpointTemplate(providerId);
+  const endpoint = ept.replace('{region}', region || provider.defaultRegion);
+  const capabilities = provider.capabilities;
   const p = {
     accessKeyId: auth.id,
     accessKeySecret: auth.secret,
     endpoint,
-    requestpaystatus: auth.requestpaystatus || 'NO',
+    provider: providerId,
+    accelerate: !!auth.accelerate,
   };
-  if (auth.stoken && String(auth.id).indexOf('STS.') === 0) {
+  if (capabilities.requestPayer) {
+    p.requestpaystatus = auth.requestpaystatus || 'NO';
+  } else {
+    p.requestpaystatus = 'NO';
+  }
+  if (auth.customDomain) {
+    p.customDomain = auth.customDomain;
+  }
+  const isSts = providerId === 'aliyun_oss'
+    ? String(auth.id || '').indexOf('STS.') === 0
+    : !!String(auth.stoken || '').trim();
+  if (auth.stoken && isSts) {
     p.securityToken = auth.stoken;
   }
   return p;
+}
+
+function progressProvider() {
+  const auth = useAuthStore().info || {};
+  return resolveProviderId(auth.provider);
 }
 
 function joinKey(prefix, relative) {
@@ -447,6 +473,7 @@ export const useTransferStore = defineStore('transfer', {
         taskId,
         type: kind,
         region: options.region,
+        provider: options.provider || progressProvider(),
         from: options.from || {},
         to: options.to || {},
         status: options.status || 'waiting',
@@ -643,7 +670,7 @@ export const useTransferStore = defineStore('transfer', {
     // ---------- 进度持久化 ----------
     progFileName() {
       const auth = useAuthStore().info || {};
-      return newProgFileName(SAVE_PROG_PREFIX, auth.id || '');
+      return newProgFileName(SAVE_PROG_PREFIX, auth.id || '', progressProvider());
     },
 
     // B3-15：旧命名（明文）→ 脱敏命名（16hex sha256）迁移。
@@ -653,9 +680,13 @@ export const useTransferStore = defineStore('transfer', {
     async migrateProgress(prefix) {
       const api = storageApi();
       const auth = useAuthStore().info || {};
-      const target = newProgFileName(prefix, auth.id || '');
-      const legacy = legacyProgFileName(prefix, auth.id || '');
+      const provider = progressProvider();
+      const target = newProgFileName(prefix, auth.id || '', provider);
+      const legacy = provider === 'aliyun_oss' ? legacyProgFileName(prefix, auth.id || '') : '';
       if (!api || typeof api.readProgress !== 'function') {
+        return { name: target, migrated: false, failed: false };
+      }
+      if (!legacy) {
         return { name: target, migrated: false, failed: false };
       }
       try {
@@ -689,24 +720,7 @@ export const useTransferStore = defineStore('transfer', {
       this._saveTimer = setTimeout(() => {
         const api = storageApi();
         if (!api || typeof api.writeProgress !== 'function') return;
-        const list = this.uploads
-          .filter((t) => t.status !== 'finished')
-          .map((t) => {
-            const checkPoints = t.checkPoints ? Object.assign({}, t.checkPoints) : undefined;
-            if (checkPoints) delete checkPoints.chunks;
-            return {
-              crc64Str: t.crc64Str,
-              checkPoints,
-              region: t.region,
-              to: t.to,
-              from: t.from,
-              status: t.status,
-              message: t.message,
-              ecCode: t.ecCode,
-              requestId: t.requestId,
-              prog: t.prog,
-            };
-          });
+        const list = serializeUploads(this.uploads);
         api.writeProgress(this.progFileName(), JSON.stringify(list)).catch(() => {});
       }, 1000);
     },
@@ -766,7 +780,7 @@ export const useTransferStore = defineStore('transfer', {
     // B3-07：下载进度持久化（downprog_ 脱敏命名；字段白名单同 upload）
     downProgFileName() {
       const auth = useAuthStore().info || {};
-      return newProgFileName(SAVE_DOWN_PREFIX, auth.id || '');
+      return newProgFileName(SAVE_DOWN_PREFIX, auth.id || '', progressProvider());
     },
 
     saveDownloadProgress() {
@@ -774,25 +788,7 @@ export const useTransferStore = defineStore('transfer', {
       this._saveDownTimer = setTimeout(() => {
         const api = storageApi();
         if (!api || typeof api.writeProgress !== 'function') return;
-        const list = this.downloads
-          .filter((t) => t.status !== 'finished')
-          .map((t) => {
-            const checkPoints = t.checkPoints ? Object.assign({}, t.checkPoints) : undefined;
-            if (checkPoints) delete checkPoints.chunks;
-            return {
-              crc64Str: t.crc64Str,
-              hashCrc64ecma: t.hashCrc64ecma,
-              checkPoints,
-              region: t.region,
-              to: t.to,
-              from: t.from,
-              status: t.status,
-              message: t.message,
-              ecCode: t.ecCode,
-              requestId: t.requestId,
-              prog: t.prog,
-            };
-          });
+        const list = serializeDownloads(this.downloads);
         api.writeProgress(this.downProgFileName(), JSON.stringify(list)).catch(() => {});
       }, 1000);
     },

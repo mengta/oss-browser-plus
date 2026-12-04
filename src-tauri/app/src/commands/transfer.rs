@@ -4,6 +4,7 @@ use osb_core::{AppError, Envelope, ErrEnvelope};
 use oss::client::{OssClient, OssCredentials};
 use oss::endpoint::EndpointConfig;
 use oss::http::{HttpClient, HttpConfig};
+use oss::provider::ProviderKind;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 use transfer::download::DownloadOptions;
@@ -23,8 +24,11 @@ struct Auth {
     security_token: Option<String>,
     endpoint: Option<String>,
     region: Option<String>,
+    custom_domain: Option<String>,
     request_payer: bool,
     connect_timeout_ms: u64,
+    provider: ProviderKind,
+    accelerate: bool,
 }
 
 fn text(value: &Value, key: &str) -> Option<String> {
@@ -42,13 +46,23 @@ fn parse_auth(args: &[Value]) -> Result<Auth, AppError> {
         .rev()
         .find(|item| item.get("accessKeyId").is_some())
         .ok_or_else(|| AppError::InvalidArg("accessKeyId is required".to_string()))?;
+    let provider = ProviderKind::from_id(text(value, "provider").as_deref().unwrap_or("aliyun_oss"))?;
+    let accelerate = value
+        .get("accelerate")
+        .map(|flag| match flag {
+            Value::Bool(flag) => *flag,
+            Value::String(text) => text.eq_ignore_ascii_case("YES") || text.eq_ignore_ascii_case("true"),
+            _ => false,
+        })
+        .unwrap_or(false);
     Ok(Auth {
         access_key_id: text(value, "accessKeyId")
             .ok_or_else(|| AppError::InvalidArg("accessKeyId is required".to_string()))?,
         access_key_secret: text(value, "accessKeySecret").unwrap_or_default(),
-        security_token: text(value, "securityToken"),
+        security_token: text(value, "securityToken").or_else(|| text(value, "stoken")),
         endpoint: text(value, "endpoint"),
         region: text(value, "region"),
+        custom_domain: text(value, "customDomain").or_else(|| text(value, "custom_domain")),
         request_payer: value
             .get("requestPayer")
             .and_then(Value::as_bool)
@@ -64,30 +78,61 @@ fn parse_auth(args: &[Value]) -> Result<Auth, AppError> {
             .and_then(Value::as_u64)
             .unwrap_or(60_000)
             .max(1),
+        provider,
+        accelerate,
     })
 }
 
-fn region_endpoint(region: &str) -> String {
-    let trimmed = region.trim();
-    if trimmed.starts_with("oss-") {
-        format!("{trimmed}.aliyuncs.com")
-    } else {
-        format!("oss-{trimmed}.aliyuncs.com")
-    }
+fn region_endpoint(provider: ProviderKind, region: &str) -> String {
+    provider.region_endpoint(region)
 }
 
 fn build_client(auth: &Auth) -> Result<OssClient, AppError> {
+    let capabilities = auth.provider.capabilities();
+    if auth.request_payer && !capabilities.request_payer {
+        return Err(AppError::Unsupported(
+            "request payer is not supported by this provider".to_string(),
+        ));
+    }
+    if auth.accelerate && !capabilities.transfer_accelerate {
+        return Err(AppError::Unsupported(
+            "transfer acceleration is not supported by this provider".to_string(),
+        ));
+    }
+    if auth.custom_domain.is_some() && !capabilities.custom_domain {
+        return Err(AppError::Unsupported(
+            "custom domain is not supported by this provider".to_string(),
+        ));
+    }
+    if !auth.provider.is_aliyun() && auth.region.is_none() && auth.endpoint.is_none() {
+        return Err(AppError::InvalidArg(
+            "region is required for this provider".to_string(),
+        ));
+    }
     let raw = auth
         .endpoint
         .clone()
-        .or_else(|| auth.region.as_deref().map(region_endpoint))
-        .unwrap_or_else(|| "oss-cn-hangzhou.aliyuncs.com".to_string());
+        .or_else(|| auth.region.as_deref().map(|region| region_endpoint(auth.provider, region)))
+        .unwrap_or_else(|| auth.provider.control_endpoint(auth.provider.default_region()));
     let host = raw
         .trim()
         .trim_start_matches("https://")
         .trim_start_matches("http://")
         .trim_end_matches('/')
         .to_string();
+    let region = auth
+        .region
+        .clone()
+        .or_else(|| auth.provider.region_from_endpoint(&host));
+    let mut endpoint = EndpointConfig::new(host)
+        .with_provider(auth.provider)
+        .with_accelerate(auth.accelerate);
+    if let Some(region) = region {
+        endpoint = endpoint.with_region(region);
+    }
+    if let Some(domain) = &auth.custom_domain {
+        endpoint = endpoint.with_custom_domain(domain.clone());
+    }
     let http = HttpClient::new(HttpConfig {
         connect_timeout: std::time::Duration::from_millis(auth.connect_timeout_ms),
         request_timeout: std::time::Duration::from_secs(3600),
@@ -99,7 +144,16 @@ fn build_client(auth: &Auth) -> Result<OssClient, AppError> {
     if let Some(token) = &auth.security_token {
         credentials = credentials.with_security_token(token.clone());
     }
-    Ok(OssClient::new(http, credentials, EndpointConfig::new(host)))
+    Ok(OssClient::with_provider(
+        http,
+        credentials,
+        endpoint,
+        auth.provider,
+    ))
+}
+
+fn account_key(auth: &Auth) -> String {
+    format!("{}:{}", auth.provider.id(), auth.access_key_id)
 }
 
 fn client_factory(auth: &Auth) -> ClientFactory {
@@ -154,13 +208,16 @@ pub async fn transfer_create_upload(app: AppHandle, args: Vec<Value>) -> Envelop
     if let Some(crc) = options.get("hashCrc64ecma").and_then(Value::as_str) {
         opts.expected_crc64 = Some(crc.to_string());
     }
+    if let Err(error) = build_client(&auth) {
+        return fail(&error);
+    }
     let id = manager(&app).create_upload(
         client_factory(&auth),
         opts,
         options["from"].clone(),
         options["to"].clone(),
     );
-    let _ = manager(&app).set_account(&id, &auth.access_key_id);
+    let _ = manager(&app).set_account(&id, &account_key(&auth));
     Envelope::ok(json!({ "taskId": id }))
 }
 
@@ -189,13 +246,16 @@ pub async fn transfer_create_download(app: AppHandle, args: Vec<Value>) -> Envel
             "download requires from.bucket/key and to.path".to_string(),
         ));
     };
+    if let Err(error) = build_client(&auth) {
+        return fail(&error);
+    }
     let id = manager(&app).create_download(
         client_factory(&auth),
         DownloadOptions::new(&bucket, &key, &save_path),
         options["from"].clone(),
         options["to"].clone(),
     );
-    let _ = manager(&app).set_account(&id, &auth.access_key_id);
+    let _ = manager(&app).set_account(&id, &account_key(&auth));
     Envelope::ok(json!({ "taskId": id }))
 }
 

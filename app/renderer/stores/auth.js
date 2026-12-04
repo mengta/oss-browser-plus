@@ -3,8 +3,10 @@ import {
   AUTH_INFO_KEY,
   AUTH_HIS,
   AUTH_KEEP,
+  AUTH_PROVIDER,
   KEY_AUTHTOKEN,
 } from '../services/constants.js';
+import { DEFAULT_PROVIDER, resolveProviderId } from '../services/providers.js';
 import * as SecureStore from '../services/secure-store.js';
 
 function getJson(key, defv) {
@@ -13,7 +15,7 @@ function getJson(key, defv) {
     try {
       return JSON.parse(str);
     } catch (err) {
-      console.log(err, key);
+      console.warn('[auth] failed to parse stored value:', key, err);
     }
   }
   return defv || {};
@@ -45,11 +47,36 @@ function ossApi() {
   return window.ossBrowser.oss || null;
 }
 
+// 旧数据读时兼容：缺少 provider 的凭证/历史按阿里云 OSS 处理（仅内存补全，不写回）。
+function withProvider(entry) {
+  if (!entry || typeof entry !== 'object') {
+    return entry;
+  }
+  return Object.assign({}, entry, { provider: resolveProviderId(entry.provider) });
+}
+
+function providerOf(entry) {
+  return resolveProviderId(entry && entry.provider);
+}
+
+function readProviderPref() {
+  try {
+    return resolveProviderId(localStorage.getItem(AUTH_PROVIDER) || DEFAULT_PROVIDER);
+  } catch (err) {
+    return DEFAULT_PROVIDER;
+  }
+}
+
+function historyKey(entry) {
+  return providerOf(entry) + '\0' + String((entry && entry.id) || '');
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     info: getJson(AUTH_INFO_KEY),
-    histories: getJson(AUTH_HIS, []),
+    histories: getArray(AUTH_HIS).map(withProvider),
     remembered: getJson(AUTH_KEEP),
+    providerPref: readProviderPref(),
     authToken: SecureStore.get(KEY_AUTHTOKEN, '', { legacyPlain: true }),
     lastError: null,
     // 仅目录/对象权限账号：ListBuckets 被拒（AccessDenied）时仍允许登录
@@ -61,13 +88,32 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     load() {
       this.info = getJson(AUTH_INFO_KEY);
-      this.histories = getArray(AUTH_HIS);
+      this.histories = getArray(AUTH_HIS).map(withProvider);
       this.remembered = getJson(AUTH_KEEP);
+      this.providerPref = readProviderPref();
       this.authToken = SecureStore.get(KEY_AUTHTOKEN, '', { legacyPlain: true });
       return this.info;
     },
+    getProvider() {
+      this.providerPref = readProviderPref();
+      return this.providerPref;
+    },
+    setProvider(id) {
+      const next = resolveProviderId(id);
+      this.providerPref = next;
+      try {
+        localStorage.setItem(AUTH_PROVIDER, next);
+      } catch (err) {
+        // 存储不可用时仅内存生效
+      }
+      return next;
+    },
+    switchProvider(id) {
+      return this.setProvider(id);
+    },
     save(obj) {
-      this.info = Object.assign({}, obj);
+      const next = withProvider(obj);
+      this.info = next;
       saveJson(AUTH_INFO_KEY, this.info);
       return this.info;
     },
@@ -85,7 +131,7 @@ export const useAuthStore = defineStore('auth', {
       SecureStore.remove(AUTH_INFO_KEY);
     },
     remember(obj) {
-      this.remembered = Object.assign({}, obj);
+      this.remembered = withProvider(obj);
       saveJson(AUTH_KEEP, this.remembered);
       return this.remembered;
     },
@@ -98,7 +144,7 @@ export const useAuthStore = defineStore('auth', {
       return this.remembered;
     },
     listHistories() {
-      this.histories = getArray(AUTH_HIS);
+      this.histories = getArray(AUTH_HIS).map(withProvider);
       return this.histories;
     },
     cleanHistories() {
@@ -106,21 +152,27 @@ export const useAuthStore = defineStore('auth', {
       SecureStore.remove(AUTH_HIS);
     },
     addHistory(obj) {
-      const arr = getArray(AUTH_HIS);
+      const arr = getArray(AUTH_HIS).map(withProvider);
+      const entry = withProvider(obj);
+      const key = historyKey(entry);
       for (let i = 0; i < arr.length; i++) {
-        if (arr[i].id === obj.id) {
+        if (historyKey(arr[i]) === key) {
           arr.splice(i, 1);
           i--;
         }
       }
-      arr.unshift(Object.assign({}, obj));
+      arr.unshift(entry);
       this.histories = arr;
       saveJson(AUTH_HIS, arr, []);
       return arr;
     },
-    removeHistory(id) {
-      const arr = getArray(AUTH_HIS);
-      const next = arr.filter((item) => item.id !== id);
+    // 兼容旧调用：removeHistory(id) 删除所有服务商下同 id 的条目；
+    // 新调用：removeHistory(provider, id) 精确删除对应服务商条目。
+    removeHistory(idOrProvider, maybeId) {
+      const arr = getArray(AUTH_HIS).map(withProvider);
+      const next = maybeId === undefined
+        ? arr.filter((item) => String(item.id || '') !== String(idOrProvider || ''))
+        : arr.filter((item) => historyKey(item) !== historyKey({ provider: idOrProvider, id: maybeId }));
       this.histories = next;
       saveJson(AUTH_HIS, next, []);
       return next;
@@ -135,7 +187,7 @@ export const useAuthStore = defineStore('auth', {
     },
     async login(credentials, options) {
       const opts = options || {};
-      const payload = Object.assign({}, credentials);
+      const payload = withProvider(credentials);
       const api = ossApi();
       this.listBucketsDenied = false;
       if (!api || typeof api.listAllBuckets !== 'function') {
@@ -168,6 +220,7 @@ export const useAuthStore = defineStore('auth', {
       }
       this.lastError = null;
       this.save(payload);
+      this.setProvider(payload.provider);
       if (opts.remember) {
         this.remember(payload);
         // 等价原 onSubmit：仅勾选"记住秘钥"时写入历史
@@ -180,12 +233,16 @@ export const useAuthStore = defineStore('auth', {
       this.authToken = '';
       SecureStore.remove(KEY_AUTHTOKEN);
     },
-    switchAccount(id) {
-      const arr = getArray(AUTH_HIS);
-      const target = arr.find((item) => item.id === id);
+    // 兼容旧调用 switchAccount(id)；新调用 switchAccount(provider, id)。
+    switchAccount(providerOrId, maybeId) {
+      const arr = getArray(AUTH_HIS).map(withProvider);
+      const target = maybeId === undefined
+        ? arr.find((item) => String(item.id || '') === String(providerOrId || ''))
+        : arr.find((item) => historyKey(item) === historyKey({ provider: providerOrId, id: maybeId }));
       if (!target) {
         return null;
       }
+      this.setProvider(target.provider);
       this.save(target);
       return target;
     },

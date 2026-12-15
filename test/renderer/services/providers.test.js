@@ -5,7 +5,7 @@ import {
   getProvider,
   listProviders,
   providerCapabilities,
-  providerCredentialFields,
+
   providerEndpointTemplate,
   providerRegions,
   resolveProviderId,
@@ -42,10 +42,12 @@ describe('providers registry', () => {
     expect(isRegionValid('tencent_cos', 'us-east-1')).toBe(false);
   });
 
-  it('exposes credential labels and endpoint templates', () => {
-    expect(providerCredentialFields('aliyun_oss').id).toBe('AccessKeyId');
-    expect(providerCredentialFields('tencent_cos').id).toBe('SecretId');
-    expect(providerCredentialFields('aws_s3').id).toBe('Access Key ID');
+  it('unifies credential form across providers and keeps endpoint templates', () => {
+    // 字段文案统一由 i18n key（auth.credential.*）渲染，注册表不再按供应商区分凭证标签
+    for (const id of PROVIDER_IDS) {
+      expect(getProvider(id).credentialFields).toBeUndefined();
+      expect(providerCapabilities(id).sts).toBe(true);
+    }
     expect(providerEndpointTemplate('aliyun_oss', true)).toBe('https://{region}.aliyuncs.com');
     expect(providerEndpointTemplate('tencent_cos', true)).toBe(
       'https://cos.{region}.myqcloud.com'

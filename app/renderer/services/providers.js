@@ -116,11 +116,7 @@ const ALIYUN = {
   nameKey: 'login.provider.aliyun',
   logo: 'aliyun',
   logoFile: 'icons/aliyun.svg',
-  credentialFields: {
-    id: 'AccessKeyId',
-    secret: 'AccessKeySecret',
-    stoken: 'STS Token',
-  },
+
   regions: OSS_REGIONS,
   regionPolicy: 'legacy',
   defaultRegion: 'oss-cn-hangzhou',
@@ -151,11 +147,7 @@ const TENCENT = {
   nameKey: 'login.provider.tencent',
   logo: 'tencent',
   logoFile: 'icons/tencentCloud.svg',
-  credentialFields: {
-    id: 'SecretId',
-    secret: 'SecretKey',
-    stoken: 'Token',
-  },
+
   regions: COS_REGIONS,
   regionPolicy: 'required',
   defaultRegion: 'ap-guangzhou',
@@ -196,11 +188,7 @@ const AWS = {
   nameKey: 'login.provider.aws',
   logo: 'aws',
   logoFile: 'icons/amazon.svg',
-  credentialFields: {
-    id: 'Access Key ID',
-    secret: 'Secret Access Key',
-    stoken: 'Session Token',
-  },
+
   regions: S3_REGIONS,
   regionPolicy: 'required',
   defaultRegion: 'us-east-1',
@@ -299,10 +287,6 @@ export function providerRegions(id) {
   return getProvider(id).regions;
 }
 
-export function providerCredentialFields(id) {
-  return getProvider(id).credentialFields;
-}
-
 export function providerEndpointTemplate(id, secure) {
   const templates = getProvider(id).endpointTemplates;
   return secure === false ? templates.insecure : templates.secure;
@@ -337,7 +321,7 @@ export default {
   listProviders,
   providerCapabilities,
   providerRegions,
-  providerCredentialFields,
+
   providerEndpointTemplate,
   providerAccelerateTemplate,
   isProviderEnabled,

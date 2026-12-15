@@ -45,9 +45,11 @@ describe('LoginPage multi provider', () => {
     ).toContain('阿里云');
     expect(wrapper.text()).toContain('AccessKeyId');
     expect(wrapper.text()).toContain('AccessKeySecret');
+    // 字段统一后，阿里云也显示临时凭证开关（三家均支持 STS）
+    expect(wrapper.find('[data-testid="login-temp-credential"]').exists()).toBe(true);
   });
 
-  it('switches to tencent cos with SecretId/SecretKey and overseas regions', async () => {
+  it('switches to tencent cos with unified credential labels and overseas regions', async () => {
     const wrapper = mountPage(makeRouter());
     await flushPromises();
     await wrapper.find('[data-testid="login-provider-select"]').setValue('tencent_cos');
@@ -55,8 +57,17 @@ describe('LoginPage multi provider', () => {
 
     expect(localStorage.getItem('auth-provider')).toBe('tencent_cos');
 
-    expect(wrapper.text()).toContain('SecretId');
-    expect(wrapper.text()).toContain('SecretKey');
+    // 字段文案三家统一：AccessKeyId / AccessKeySecret / STS Token
+    expect(wrapper.text()).toContain('AccessKeyId');
+    expect(wrapper.text()).toContain('AccessKeySecret');
+    expect(wrapper.find('[data-testid="login-temp-credential"]').exists()).toBe(true);
+
+    // 勾选临时凭证后显示统一文案的 STS Token 输入框
+    expect(wrapper.find('[data-testid="login-stoken"]').exists()).toBe(false);
+    await wrapper.find('[data-testid="login-temp-credential"] input').setValue(true);
+    await flushPromises();
+    expect(wrapper.find('[data-testid="login-stoken"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="login-stoken"]').attributes('placeholder')).toBe('STS Token');
 
     const regionOptions = wrapper.findAll('[data-testid="login-region"] option');
     const values = regionOptions.map((option) => option.element.value);
@@ -72,7 +83,7 @@ describe('LoginPage multi provider', () => {
 
     expect(localStorage.getItem('auth-provider')).toBe('aws_s3');
 
-    expect(wrapper.text()).toContain('Access Key ID');
+    expect(wrapper.text()).toContain('AccessKeyId');
     expect(wrapper.find('[data-testid="login-temp-credential"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="login-accelerate"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="login-requestpay"]').exists()).toBe(true);

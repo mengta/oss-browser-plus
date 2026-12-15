@@ -68,12 +68,14 @@ test('切换腾讯云 COS：字段、区域（含海外）、端点模式与能�
   await waitLogin();
   await selectProvider('tencent_cos');
   expect(await selectedProviderLabel()).toContain('腾讯云');
+  // 字段文案三家统一：AccessKeyId / AccessKeySecret（不再显示 SecretId/SecretKey）
   await expect(page.locator(SEL.loginId).locator('xpath=ancestor::div[1]')).toContainText(
-    'SecretId'
+    'AccessKeyId'
   );
   await expect(page.locator(SEL.loginSecret).locator('xpath=ancestor::div[1]')).toContainText(
-    'SecretKey'
+    'AccessKeySecret'
   );
+  await expect(page.locator(SEL.loginTempCredential)).toBeVisible();
   await expect(page.locator(SEL.loginRegion)).toBeVisible();
 
   const regionValues = await page
@@ -93,12 +95,12 @@ test('切换腾讯云 COS：字段、区域（含海外）、端点模式与能�
   expect(await page.evaluate(() => localStorage.getItem('auth-provider'))).toBe('tencent_cos');
 });
 
-test('切换 Amazon S3：Access Key ID、临时凭证、加速与海外区域可用', async () => {
+test('切换 Amazon S3：统一字段、临时凭证、加速与海外区域可用', async () => {
   await waitLogin();
   await selectProvider('aws_s3');
   expect(await selectedProviderLabel()).toContain('Amazon S3');
   await expect(page.locator(SEL.loginId).locator('xpath=ancestor::div[1]')).toContainText(
-    'Access Key ID'
+    'AccessKeyId'
   );
   await expect(page.locator(SEL.loginTempCredential)).toBeVisible();
   await expect(page.locator(SEL.loginAccelerate)).toBeVisible();

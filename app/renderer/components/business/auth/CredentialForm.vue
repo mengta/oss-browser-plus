@@ -45,28 +45,28 @@
 
     <div class="cf-row">
       <label class="cf-label" :class="{ 'cf-error-text': touched && errors.id }">
-        <span class="red">*</span> {{ credentialFields.id }}:
+        <span class="red">*</span> {{ t('auth.credential.id') }}:
       </label>
       <input
         v-model="local.id"
         type="text"
         class="cf-plain"
         :class="{ 'cf-invalid': touched && errors.id }"
-        :placeholder="credentialFields.id"
+        :placeholder="t('auth.credential.id')"
         data-testid="login-id"
       />
     </div>
 
     <div class="cf-row">
       <label class="cf-label" :class="{ 'cf-error-text': touched && errors.secret }">
-        <span class="red">*</span> {{ credentialFields.secret }}:
+        <span class="red">*</span> {{ t('auth.credential.secret') }}:
       </label>
       <input
         v-model="local.secret"
         type="password"
         class="cf-plain"
         :class="{ 'cf-invalid': touched && errors.secret }"
-        :placeholder="credentialFields.secret"
+        :placeholder="t('auth.credential.secret')"
         data-testid="login-secret"
       />
     </div>
@@ -80,13 +80,13 @@
     </div>
 
     <div v-if="isSts" class="cf-row">
-      <label class="cf-label" :class="{ 'cf-error-text': touched && errors.stoken }"> {{ credentialFields.stoken }}: </label>
+      <label class="cf-label" :class="{ 'cf-error-text': touched && errors.stoken }"> {{ t('auth.credential.stoken') }}: </label>
       <input
         v-model="local.stoken"
         type="text"
         class="cf-plain"
         :class="{ 'cf-invalid': touched && errors.stoken }"
-        :placeholder="credentialFields.stoken"
+        :placeholder="t('auth.credential.stoken')"
         data-testid="login-stoken"
       />
     </div>
@@ -204,11 +204,11 @@ const EP_PATTERN = /^http(s)?:\/\//;
 const OSS_PATTERN = /^oss:\/\//;
 
 const providerDef = computed(() => getProvider(props.provider && props.provider.id));
-const credentialFields = computed(() => providerDef.value.credentialFields);
 const capabilities = computed(() => providerDef.value.capabilities);
 const regions = computed(() => providerRegions(providerDef.value.id));
 const endpointModes = computed(() => providerDef.value.endpointModes || ['default']);
-const showTempToggle = computed(() => providerDef.value.id !== 'aliyun_oss');
+// 三家均支持 STS：临时凭证开关统一由 capabilities.sts 控制（不再按服务商区分界面结构）
+const showTempToggle = computed(() => !!capabilities.value.sts);
 const showAccelerate = computed(() => providerDef.value.id === 'aws_s3' && capabilities.value.transferAccelerate);
 
 function defaultTemplate() {

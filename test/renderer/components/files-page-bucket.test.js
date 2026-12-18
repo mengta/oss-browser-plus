@@ -237,7 +237,11 @@ describe('FilesPage：预览分发与行内操作', () => {
     ['a.mp3', 'preview-media'],
     ['a.pdf', 'preview-doc'],
     ['a.js', 'preview-code'],
-    ['a.txt', 'preview-others'],
+    // 纯文本类直接进代码/文本预览，不再落入「尝试作为文本文件打开」兜底
+    ['a.txt', 'preview-code'],
+    ['a.log', 'preview-code'],
+    ['a.csv', 'preview-code'],
+    ['a.conf', 'preview-code'],
   ])('%s 打开 %s', async (name, modal) => {
     const { wrapper, openSpy: open } = await mountObjectPage();
     const item = { name, path: name, isFile: true };

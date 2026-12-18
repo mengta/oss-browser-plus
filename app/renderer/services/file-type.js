@@ -49,6 +49,13 @@ const CODE_MODES = {
   toml: { name: 'TOML', mime: 'text/x-toml' },
   diff: { name: 'Diff', mime: 'text/x-diff' },
   patch: { name: 'Diff', mime: 'text/x-diff' },
+  // 纯文本类：历史上 CM5 findModeByExtension 对 txt 无 mode 而落入 others
+  //（只能手动「尝试作为文本文件打开」），这些是明确的纯文本，直接预览。
+  txt: { name: 'Plain Text', mime: 'text/plain' },
+  text: { name: 'Plain Text', mime: 'text/plain' },
+  log: { name: 'Plain Text', mime: 'text/plain' },
+  conf: { name: 'Plain Text', mime: 'text/plain' },
+  csv: { name: 'Plain Text', mime: 'text/plain' },
 };
 
 export function getFileType(item) {

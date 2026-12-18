@@ -13,14 +13,12 @@ module.exports = {
     "en-US": "OSS Browser Plus",
   },
 
-  //logo png 格式, 主要用于mac和linux系统
+  //png 兜底图标源：gen-icons 的 png 第三候选（优先 custom/icon-256.png），
+  //pack-tauri 注入为 dist/icons/logo.png
   logo_png: path.join(__dirname, "./icon.png"),
 
-  //logo icns 格式，主要用于mac系统
-  logo_ico: path.join(__dirname, "./icon.icns"),
-
-  //logo ico 格式，主要用于windows系统
-  logo_ico: path.join(__dirname, "./icon.ico"),
+  //icns（mac）与 ico（windows）无需配置：gen-icons 按文件名约定直接读取
+  //custom/icon.icns 与 custom/icon.ico
 
   //“关于”弹窗的主要内容
   //about_html: '<div>开源地址:</div>',

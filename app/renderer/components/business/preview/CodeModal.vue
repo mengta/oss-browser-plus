@@ -38,6 +38,15 @@
       <button
         v-if="ready && canSave"
         type="button"
+        class="st-btn"
+        data-testid="code-open-workbench"
+        @click="openWorkbench"
+      >
+        {{ t('objectEditor.openWorkbench') }}
+      </button>
+      <button
+        v-if="ready && canSave"
+        type="button"
         class="st-btn st-btn-primary"
         data-testid="code-save"
         @click="save"
@@ -175,6 +184,18 @@ async function download() {
 }
 
 function onClose() {
+  emit('close');
+}
+
+// 打开云端对象开发者工具工作台（object-editor）：先压栈工作台再关闭预览弹窗，
+// 避免两个全屏弹窗叠加（ui.stack MAX_DEPTH=2）。
+function openWorkbench() {
+  const info = props.bucketInfo || {};
+  ui.open('object-editor', {
+    objectInfo: props.objectInfo,
+    bucketInfo: info,
+    fileType: props.fileType,
+  });
   emit('close');
 }
 </script>

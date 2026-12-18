@@ -78,6 +78,7 @@ export const CAPABILITIES: readonly CapabilitySpec[] = [
   { domain: "oss", method: "listFiles", command: "oss_list_files", expose: true, sync: false, timeoutMs: 8000 },
   { domain: "oss", method: "getContent", command: "oss_get_content", expose: true, sync: false, timeoutMs: 8000 },
   { domain: "oss", method: "saveContent", command: "oss_save_content", expose: true, sync: false, timeoutMs: 8000 },
+  { domain: "oss", method: "saveObjectAs", command: "oss_save_object_as", expose: true, sync: false, timeoutMs: 8000 },
   { domain: "oss", method: "probeUrl", command: "oss_probe_url", expose: true, sync: false, timeoutMs: 8000 },
   { domain: "oss", method: "getImageBase64Url", command: "oss_get_image_base64_url", expose: true, sync: false, timeoutMs: 8000 },
   { domain: "oss", method: "loadObjectSymlinkMeta", command: "oss_load_object_symlink_meta", expose: true, sync: false, timeoutMs: 8000 },

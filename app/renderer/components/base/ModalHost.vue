@@ -63,6 +63,8 @@ const MediaModal = lazyModal(() => import('../business/preview/MediaModal.vue'))
 const DocModal = lazyModal(() => import('../business/preview/DocModal.vue'));
 const OthersModal = lazyModal(() => import('../business/preview/OthersModal.vue'));
 const CodeModal = lazyModal(() => import('../business/preview/CodeModal.vue'));
+// 云端对象开发者工具工作台（文本/代码对象编辑）
+const ObjectEditorWorkbench = lazyModal(() => import('../business/object-editor/ObjectEditorWorkbench.vue'));
 
 // 弹窗宿主：渲染 ui.stack。
 // dialog-* 项由 ConfirmDialog 承载；业务弹窗按 registry 注册表渲染。
@@ -101,6 +103,8 @@ const registry = {
   'preview-doc': DocModal,
   'preview-others': OthersModal,
   'preview-code': CodeModal,
+  // 云端对象开发者工具工作台
+  'object-editor': ObjectEditorWorkbench,
 };
 
 const ui = useUiStore();

@@ -75,7 +75,7 @@ async fn save_content_sends_if_match_and_preserves_headers() {
     let put = server.mock(|when, then| {
         when.method(PUT)
             .path("/demo-bucket/a.txt")
-            .header("if-match", "\"etag-1\"")
+            .header("x-oss-if-match", "\"etag-1\"")
             .header("content-type", "text/plain")
             .header("cache-control", "max-age=60")
             .header("x-oss-meta-owner", "alice")
@@ -84,12 +84,143 @@ async fn save_content_sends_if_match_and_preserves_headers() {
     });
 
     let data = client_for(&server)
-        .save_content("demo-bucket", "a.txt", "new content", false)
+        .save_content("demo-bucket", "a.txt", "new content", false, None)
         .await
         .unwrap();
 
     assert_eq!(put.hits(), 1);
     assert_eq!(data["etag"], "\"etag-2\"");
+}
+
+#[tokio::test]
+async fn save_content_uses_expected_etag_for_conditional_write() {
+    let server = MockServer::start();
+    // HEAD 返回 etag-current，但调用方提供的基准 etag-base 才是编辑时记录的
+    // 最后确认云端版本——条件写必须以基准为准（服务端原子校验）。
+    server.mock(|when, then| {
+        when.method(Method::HEAD).path("/demo-bucket/a.txt");
+        then.status(200).header("etag", "\"etag-current\"");
+    });
+    let put = server.mock(|when, then| {
+        when.method(PUT)
+            .path("/demo-bucket/a.txt")
+            .header("x-oss-if-match", "\"etag-base\"");
+        then.status(200).header("etag", "\"etag-new\"");
+    });
+
+    let data = client_for(&server)
+        .save_content("demo-bucket", "a.txt", "changed", false, Some("etag-base"))
+        .await
+        .unwrap();
+
+    assert_eq!(put.hits(), 1);
+    assert_eq!(data["etag"], "\"etag-new\"");
+}
+
+#[tokio::test]
+async fn save_content_blank_expected_etag_falls_back_to_head() {
+    let server = MockServer::start();
+    server.mock(|when, then| {
+        when.method(Method::HEAD).path("/demo-bucket/a.txt");
+        then.status(200).header("etag", "\"etag-head\"");
+    });
+    let put = server.mock(|when, then| {
+        when.method(PUT)
+            .path("/demo-bucket/a.txt")
+            .header("x-oss-if-match", "\"etag-head\"");
+        then.status(200);
+    });
+
+    client_for(&server)
+        .save_content("demo-bucket", "a.txt", "changed", false, Some("  "))
+        .await
+        .unwrap();
+    assert_eq!(put.hits(), 1);
+}
+
+#[tokio::test]
+async fn get_content_marks_invalid_utf8_and_returns_base_info() {
+    let server = MockServer::start();
+    server.mock(|when, then| {
+        when.method(Method::HEAD).path("/demo-bucket/bin.txt");
+        then.status(200)
+            .header("content-length", "4")
+            .header("etag", "\"etag-1\"")
+            .header("last-modified", "Wed, 16 Dec 2026 00:00:00 GMT")
+            .header("content-type", "application/octet-stream");
+    });
+    server.mock(|when, then| {
+        when.method(GET).path("/demo-bucket/bin.txt");
+        then.status(200).body(b"\xff\xfe\x00\x01");
+    });
+
+    let data = client_for(&server)
+        .get_content("demo-bucket", "bin.txt")
+        .await
+        .unwrap();
+
+    assert_eq!(data["utf8Valid"], false);
+    assert_eq!(data["etag"], "etag-1");
+    assert_eq!(data["contentType"], "application/octet-stream");
+    assert_eq!(data["size"], 4);
+}
+
+#[tokio::test]
+async fn save_object_as_creates_new_object() {
+    let server = MockServer::start();
+    let head = server.mock(|when, then| {
+        when.method(Method::HEAD).path("/demo-bucket/new.json");
+        then.status(404);
+    });
+    let put = server.mock(|when, then| {
+        when.method(PUT)
+            .path("/demo-bucket/new.json")
+            .header("content-type", "application/json");
+        then.status(200).header("etag", "\"etag-new\"");
+    });
+
+    let data = client_for(&server)
+        .save_object_as(
+            "demo-bucket",
+            "new.json",
+            "{}",
+            Some("application/json"),
+            false,
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(head.hits(), 1);
+    assert_eq!(put.hits(), 1);
+    assert_eq!(data["etag"], "\"etag-new\"");
+    assert_eq!(data["existed"], false);
+}
+
+#[tokio::test]
+async fn save_object_as_existing_target_requires_overwrite() {
+    let server = MockServer::start();
+    server.mock(|when, then| {
+        when.method(Method::HEAD).path("/demo-bucket/exists.txt");
+        then.status(200).header("etag", "\"etag-1\"");
+    });
+    let put = server.mock(|when, then| {
+        when.method(PUT).path("/demo-bucket/exists.txt");
+        then.status(200);
+    });
+
+    let error = client_for(&server)
+        .save_object_as("demo-bucket", "exists.txt", "x", None, false)
+        .await
+        .unwrap_err();
+    assert_eq!(error.code(), "CONFLICT");
+    assert_eq!(put.hits(), 0, "未确认覆盖不得 PUT");
+
+    let data = client_for(&server)
+        .save_object_as("demo-bucket", "exists.txt", "x", None, true)
+        .await
+        .unwrap();
+    assert_eq!(put.hits(), 1);
+    assert_eq!(data["existed"], true);
 }
 
 #[tokio::test]
@@ -105,7 +236,7 @@ async fn save_content_conflict_maps_to_conflict() {
     });
 
     let error = client_for(&server)
-        .save_content("demo-bucket", "a.txt", "changed", true)
+        .save_content("demo-bucket", "a.txt", "changed", true, None)
         .await
         .unwrap_err();
 
@@ -137,7 +268,7 @@ async fn save_content_keeps_gzip_for_normal_save() {
     );
 
     client
-        .save_content("demo-bucket", "a.txt", "plain", false)
+        .save_content("demo-bucket", "a.txt", "plain", false, None)
         .await
         .unwrap();
     assert_eq!(put.hits(), 1);
@@ -164,7 +295,7 @@ async fn code_save_drops_gzip_content_encoding() {
     });
 
     client_for(&server)
-        .save_content("demo-bucket", "a.txt", "code", true)
+        .save_content("demo-bucket", "a.txt", "code", true, None)
         .await
         .unwrap();
     assert_eq!(with_encoding.hits(), 0, "代码保存应去掉 gzip 编码");

@@ -111,11 +111,29 @@ impl OssClient {
             let body = String::from_utf8_lossy(&response.body).to_string();
 
             if response.status == 403 {
-                return Ok(ListBucketsResult {
-                    buckets,
-                    restricted: true,
-                    restricted_message: Some(body),
-                });
+                // 仅真正的权限拒绝（受限账号可登录、预设 ossPath 访问）按 restricted 放行；
+                // InvalidAccessKeyId / SignatureDoesNotMatch 等鉴权失败同为 HTTP 403，
+                // 必须按真实错误返回，否则 region 探测会误报绿点、登录放行后列表页请求全部失败。
+                let code = error_code(&body);
+                let is_denied = code
+                    .as_deref()
+                    .map(|c| c.eq_ignore_ascii_case("AccessDenied"))
+                    .unwrap_or(true); // 无 Error/Code 的 403 沿用既有受限放行语义
+                if is_denied {
+                    return Ok(ListBucketsResult {
+                        buckets,
+                        restricted: true,
+                        restricted_message: Some(body),
+                    });
+                }
+                if code
+                    .as_deref()
+                    .map(|c| c.eq_ignore_ascii_case("InvalidAccessKeyId"))
+                    .unwrap_or(false)
+                {
+                    return Err(AppError::InvalidAccessKeyId(body));
+                }
+                return Err(AppError::NoPermission(body));
             }
             if let Some(error) = status_error(&response) {
                 return Err(error);

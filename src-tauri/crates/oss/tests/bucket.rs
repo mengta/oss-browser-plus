@@ -98,6 +98,36 @@ async fn list_all_buckets_marks_restricted_on_forbidden() {
 }
 
 #[tokio::test]
+async fn list_all_buckets_rejects_invalid_access_key_id_403() {
+    // 鉴权失败（AK 无效）同为 HTTP 403：不得误判 restricted（否则探测误报绿点、
+    // 登录放行后列表页请求全部失败），必须按真实错误码返回。
+    let server = MockServer::start();
+    server.mock(|when, then| {
+        when.method(GET).path("/");
+        then.status(403)
+            .body("<Error><Code>InvalidAccessKeyId</Code><Message>bad key</Message></Error>");
+    });
+
+    let error = client_for(&server).list_all_buckets().await.unwrap_err();
+    assert_eq!(error.code(), "InvalidAccessKeyId");
+}
+
+#[tokio::test]
+async fn list_all_buckets_rejects_signature_mismatch_403() {
+    // 签名错误同为 403：按 NO_PERMISSION 返回（不匹配 AccessDenied 放行模式）。
+    let server = MockServer::start();
+    server.mock(|when, then| {
+        when.method(GET).path("/");
+        then.status(403).body(
+            "<Error><Code>SignatureDoesNotMatch</Code><Message>bad signature</Message></Error>",
+        );
+    });
+
+    let error = client_for(&server).list_all_buckets().await.unwrap_err();
+    assert_eq!(error.code(), "NO_PERMISSION");
+}
+
+#[tokio::test]
 async fn delete_bucket_reports_bucket_not_empty_conflict() {
     let server = MockServer::start();
     server.mock(|when, then| {

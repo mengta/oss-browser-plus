@@ -30,6 +30,7 @@
           @update:temp-credential="tempCredential = $event"
           @input-change="dismissLoginError"
           @submit="onSubmit"
+
         >
           <template #footer>
             <div class="login-actions">
@@ -123,6 +124,7 @@ import {
   resolveProviderId,
   providerEndpointTemplate,
 } from '../services/providers.js';
+import { buildLoginPayload } from '../services/login-payload.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -154,6 +156,9 @@ if (resolveProviderId(remembered.provider) !== providerId.value) {
   );
   eptplType.value = 'default';
 }
+// 「记住秘钥」回填时同步恢复临时凭证勾选（与 AK 历史/一键导入的推导语义一致），
+// 否则 STS Token 输入框有值但勾选框丢失勾选（需求：保存后再次使用保持勾选）。
+tempCredential.value = !!String(item.stoken || '').trim();
 
 const remember = ref(localStorage.getItem(KEY_REMEMBER) === 'YES');
 // 等价原 flags.keepLoggedIn / flags.secure（$watch 实时持久化）
@@ -179,6 +184,7 @@ function dismissLoginError() {
     toast.shrinkErrors(3000);
   }
 }
+
 
 // AK 历史 / 一键导入弹窗（等价原 loginCtrl 的 showHistories / showImportConfig）
 const historiesOpen = ref(false);
@@ -299,34 +305,15 @@ async function onTokenSubmit() {
   }
 }
 
+// 等价重构：normalizePayload 逻辑抽取至 services/login-payload.js（探测与登录共用单一真源）
 function normalizePayload() {
-  const data = Object.assign({}, item);
-  delete data.osspath_isdir;
-  delete data.requestpaystatus;
-  data.osspath = data.osspath || '';
-  if (data.secret) {
-    data.secret = String(data.secret).trim();
-  }
-  data.provider = providerId.value;
-  data.eptplType = eptplType.value;
-  data.secure = localStorage.getItem(SHOW_SECURE) || 'YES';
-  data.requestpaystatus = localStorage.getItem(SHOW_REQUEST_PAY) || 'NO';
-  data.accelerate = !!accelerate.value;
-  if (eptplType.value === 'cname') {
-    data.customDomain = String(data.eptplcname || '').trim();
-  } else {
-    delete data.customDomain;
-  }
-  delete data.authToken;
-  delete data.securityToken;
-  const temp =
-    tempCredential.value ||
-    !!String(data.stoken || '').trim() ||
-    (providerId.value === 'aliyun_oss' && String(data.id || '').indexOf('STS.') === 0);
-  if (!temp) {
-    delete data.stoken;
-  }
-  return data;
+  return buildLoginPayload({
+    item,
+    providerId: providerId.value,
+    eptplType: eptplType.value,
+    accelerate: accelerate.value,
+    tempCredential: tempCredential.value,
+  });
 }
 
 
@@ -372,6 +359,7 @@ async function onSubmit() {
     const code = (err && err.code) || (auth.lastError && auth.lastError.code) || 'Error';
     const message = (err && err.message) || (auth.lastError && auth.lastError.message) || '';
     const requestId = (err && err.requestId) || '';
+
     showLoginError(code, message, requestId);
   } finally {
     loading.value = false;

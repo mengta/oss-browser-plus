@@ -27,6 +27,7 @@ module.exports = {
   loginProviderOption: '[data-testid="login-provider-option"]',
 
   loginRegion: '[data-testid="login-region"]',
+
   loginStoken: '[data-testid="login-stoken"]',
   loginTempCredential: '[data-testid="login-temp-credential"]',
   loginAccelerate: '[data-testid="login-accelerate"]',

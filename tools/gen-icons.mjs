@@ -12,6 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CUSTOM_DIR = path.join(ROOT, 'custom');
 const CUSTOM_ENTRY = path.join(CUSTOM_DIR, 'index.js');
 const ICONS_DIR = path.join(ROOT, 'src-tauri/icons');
+const APP_ICONS_DIR = path.join(ROOT, 'app/icons');
 const BRANDING_RS = path.join(ROOT, 'src-tauri/app/src/branding.rs');
 
 const DEFAULT_TITLE = 'OSS Browser';
@@ -42,15 +43,26 @@ function pickSource(candidates) {
 }
 
 function iconSources(custom) {
-  const pngSource = pickSource([
+  const logoPng = typeof custom?.logo_png === 'string' ? custom.logo_png : null;
+  // 大图 png：custom/icon.png（首选，供 app/icons 关于页 logo），退回 icon-256.png
+  const pngLarge = pickSource([
+    path.join(CUSTOM_DIR, 'icon.png'),
+    path.join(CUSTOM_DIR, 'icon-256.png'),
+    logoPng,
+  ]);
+  // 256 png：Tauri 打包图标（保持历史规格），退回 icon.png
+  const png256 = pickSource([
     path.join(CUSTOM_DIR, 'icon-256.png'),
     path.join(CUSTOM_DIR, 'icon.png'),
-    custom && typeof custom.logo_png === 'string' ? custom.logo_png : null,
+    logoPng,
   ]);
+  const ico = pickSource([path.join(CUSTOM_DIR, 'icon.ico')]);
+  const icns = pickSource([path.join(CUSTOM_DIR, 'icon.icns')]);
   return [
-    { target: 'icon.png', source: pngSource },
-    { target: 'icon.ico', source: pickSource([path.join(CUSTOM_DIR, 'icon.ico')]) },
-    { target: 'icon.icns', source: pickSource([path.join(CUSTOM_DIR, 'icon.icns')]) },
+    { name: 'icon.png', source: png256, targets: [path.join(ICONS_DIR, 'icon.png')] },
+    { name: 'icon.ico', source: ico, targets: [path.join(ICONS_DIR, 'icon.ico'), path.join(APP_ICONS_DIR, 'icon.ico')] },
+    { name: 'icon.icns', source: icns, targets: [path.join(ICONS_DIR, 'icon.icns'), path.join(APP_ICONS_DIR, 'icon.icns')] },
+    { name: 'app icon.png', source: pngLarge, targets: [path.join(APP_ICONS_DIR, 'icon.png')] },
   ];
 }
 
@@ -71,8 +83,11 @@ function plan(custom) {
   const copies = [];
   const missing = [];
   for (const entry of iconSources(custom)) {
-    if (entry.source) copies.push({ target: path.join(ICONS_DIR, entry.target), source: entry.source });
-    else missing.push(entry.target);
+    if (entry.source) {
+      for (const target of entry.targets) copies.push({ target, source: entry.source });
+    } else {
+      missing.push(...entry.targets);
+    }
   }
   return { copies, missing, branding: renderBranding(custom) };
 }

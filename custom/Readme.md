@@ -12,7 +12,19 @@
 - `logo_*`：图标源文件
 - `about_html`：关于页内容
 
-图标由 `node tools/gen-icons.mjs` 生成到 `app/icons/`，Tauri 构建时使用这些图标。
+## 图标（单源维护）
+
+Logo 只需修改本目录的 4 个文件，其余位置由生成器自动同步：
+
+- `icon.png`：512×512（关于页 logo 源）
+- `icon-256.png`：256×256（Tauri 打包图标源）
+- `icon.ico`：多尺寸（16–256）
+- `icon.icns`：macOS
+
+```bash
+node tools/gen-icons.mjs        # 同步到 src-tauri/icons/ 与 app/icons/
+node tools/gen-icons.mjs --check  # CI 校验一致性
+```
 
 ## 构建
 

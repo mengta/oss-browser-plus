@@ -205,7 +205,7 @@ function onUseHistory(h) {
   providerId.value = next;
   eptplType.value = (h && h.eptplType) || (h && h.cname ? 'cname' : 'default');
   accelerate.value = !!(h && h.accelerate);
-  tempCredential.value = !!(h && h.stoken) && next !== 'aliyun_oss';
+  tempCredential.value = !!(h && h.stoken);
   for (const key of ['id', 'secret', 'stoken', 'region', 'eptpl', 'eptplcname', 'privateLink', 'cname', 'customDomain', 'osspath']) {
     delete item[key];
   }
@@ -223,7 +223,7 @@ function onImportConfig(cfg) {
   const nextProvider = auth.setProvider(resolveProviderId(nextCfg.provider || providerId.value));
   providerId.value = nextProvider;
   accelerate.value = !!nextCfg.accelerate;
-  tempCredential.value = !!nextCfg.stoken && nextProvider !== 'aliyun_oss';
+  tempCredential.value = !!nextCfg.stoken;
   for (const key of ['id', 'secret', 'stoken', 'region', 'eptpl', 'eptplcname', 'privateLink', 'cname', 'customDomain', 'osspath']) {
     delete item[key];
   }
@@ -319,9 +319,10 @@ function normalizePayload() {
   }
   delete data.authToken;
   delete data.securityToken;
-  const temp = providerId.value === 'aliyun_oss'
-    ? String(data.id || '').indexOf('STS.') === 0
-    : tempCredential.value || !!String(data.stoken || '').trim();
+  const temp =
+    tempCredential.value ||
+    !!String(data.stoken || '').trim() ||
+    (providerId.value === 'aliyun_oss' && String(data.id || '').indexOf('STS.') === 0);
   if (!temp) {
     delete data.stoken;
   }

@@ -175,6 +175,7 @@ fn main() {
             app::commands::sts::sts_assume_role,
             app::commands::oss::oss_get_content,
             app::commands::oss::oss_save_content,
+            app::commands::oss::oss_save_object_as,
             app::commands::oss::oss_get_image_base64_url,
             app::commands::oss::oss_list_all_uploads,
             app::commands::oss::oss_abort_all_uploads,

@@ -161,6 +161,16 @@ impl ProviderKind {
         }
     }
 
+    /// PutObject 条件写（If-Match）请求头名。
+    /// 阿里云 OSS 使用 `x-oss-if-match`，标准 `If-Match` 会被忽略导致条件写失效；
+    /// 腾讯云 COS 与 AWS S3 使用标准 `If-Match`。值统一为带引号的 ETag。
+    pub fn if_match_header(self) -> &'static str {
+        match self {
+            Self::AliyunOss => "x-oss-if-match",
+            Self::TencentCos | Self::AwsS3 => "if-match",
+        }
+    }
+
     pub fn copy_source_header(self) -> Option<&'static str> {
         match self {
             Self::AliyunOss => Some("x-oss-copy-source"),

@@ -9,7 +9,7 @@ fn unregistered_method_is_unavailable() {
     assert_eq!(error.code(), "UNAVAILABLE");
     assert!(registry::find("oss", "listFiles").is_some());
     assert!(registry::by_command("oss_list_files").is_some());
-    assert_eq!(bridge::count(), 121);
+    assert_eq!(bridge::count(), 122);
 }
 
 #[test]

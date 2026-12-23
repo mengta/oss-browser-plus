@@ -89,6 +89,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec { domain: "oss", method: "listFiles", command: "oss_list_files", sync: false, timeout: TimeoutClass::Default },
     CommandSpec { domain: "oss", method: "getContent", command: "oss_get_content", sync: false, timeout: TimeoutClass::Default },
     CommandSpec { domain: "oss", method: "saveContent", command: "oss_save_content", sync: false, timeout: TimeoutClass::Default },
+    CommandSpec { domain: "oss", method: "saveObjectAs", command: "oss_save_object_as", sync: false, timeout: TimeoutClass::Default },
     CommandSpec { domain: "oss", method: "probeUrl", command: "oss_probe_url", sync: false, timeout: TimeoutClass::Default },
     CommandSpec { domain: "oss", method: "getImageBase64Url", command: "oss_get_image_base64_url", sync: false, timeout: TimeoutClass::Default },
     CommandSpec { domain: "oss", method: "loadObjectSymlinkMeta", command: "oss_load_object_symlink_meta", sync: false, timeout: TimeoutClass::Default },
@@ -163,6 +164,6 @@ pub const EVENTS: &[EventSpec] = &[
     EventSpec { name: "migration:state", domain: "system", subscribe: None, unsubscribe: None },
 ];
 
-pub const COMMAND_COUNT: usize = 121;
+pub const COMMAND_COUNT: usize = 122;
 pub const DOMAIN_COUNT: usize = 11;
 pub const EVENT_COUNT: usize = 4;

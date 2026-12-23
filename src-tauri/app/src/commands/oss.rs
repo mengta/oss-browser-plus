@@ -898,12 +898,59 @@ pub async fn oss_save_content(args: Vec<Value>) -> Envelope<Value> {
         return fail(&AppError::InvalidArg("content is required".to_string()));
     };
     let is_code_save = args.iter().find_map(Value::as_bool).unwrap_or(false);
+    // 第 6 参（可选）：编辑时记录的云端基准 ETag，用于 If-Match 条件写；
+    // 未传或为空时退化为保存时刻 HEAD 的 ETag（保持既有调用兼容）。
+    let expected_etag = strings
+        .get(4)
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
     let client = match build_client(&account) {
         Ok(value) => value,
         Err(error) => return fail(&error),
     };
     match client
-        .save_content(&bucket, &key, &content, is_code_save)
+        .save_content(
+            &bucket,
+            &key,
+            &content,
+            is_code_save,
+            expected_etag.as_deref(),
+        )
+        .await
+    {
+        Ok(data) => Envelope::ok(data),
+        Err(error) => fail(&error),
+    }
+}
+
+#[tauri::command]
+pub async fn oss_save_object_as(args: Vec<Value>) -> Envelope<Value> {
+    let (account, bucket, key) = match prepare_bucket_key(&args) {
+        Ok(value) => value,
+        Err(error) => return fail(&error),
+    };
+    let strings = string_args(&args);
+    let Some(content) = strings.get(3).cloned() else {
+        return fail(&AppError::InvalidArg("content is required".to_string()));
+    };
+    // 第 6 参（可选）：{ contentType?:string, overwrite?:boolean }
+    let options = args.get(5).and_then(Value::as_object).cloned();
+    let content_type = options
+        .as_ref()
+        .and_then(|o| o.get("contentType"))
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let overwrite = options
+        .as_ref()
+        .and_then(|o| o.get("overwrite"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let client = match build_client(&account) {
+        Ok(value) => value,
+        Err(error) => return fail(&error),
+    };
+    match client
+        .save_object_as(&bucket, &key, &content, content_type.as_deref(), overwrite)
         .await
     {
         Ok(data) => Envelope::ok(data),

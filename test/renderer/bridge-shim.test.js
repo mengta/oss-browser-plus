@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('bridge shim 能力枚举', () => {
-  it('按生成清单暴露 11 域 / 121 方法', () => {
+  it('按生成清单暴露 11 域 / 122 方法（object-editor 新增 saveObjectAs 后基线）', () => {
     const api = createApi();
     expect(Object.keys(api).sort()).toEqual([...DOMAINS].sort());
 
@@ -23,7 +23,7 @@ describe('bridge shim 能力枚举', () => {
       expect(Object.keys(api[domain]).sort()).toEqual(expected);
       total += Object.keys(api[domain]).length;
     }
-    expect(total).toBe(121);
+    expect(total).toBe(122);
     expect(exposed.every((spec) => typeof api[spec.domain][spec.method] === 'function')).toBe(true);
   });
 

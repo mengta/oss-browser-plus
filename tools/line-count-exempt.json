@@ -22,21 +22,21 @@
     },
     {
       "file": "node/i18n/ja-JP.js",
-      "lines": 620,
+      "lines": 623,
       "batch": "不计入",
-      "reason": "语言资源表（本批次新增服务商切换、登录页与错误友好化文案 key）"
+      "reason": "语言资源表（本批次新增跨供应商统一凭证字段文案 key）"
     },
     {
       "file": "node/i18n/en-US.js",
-      "lines": 617,
+      "lines": 620,
       "batch": "不计入",
-      "reason": "语言资源表（本批次新增服务商切换、登录页与错误友好化文案 key）"
+      "reason": "语言资源表（本批次新增跨供应商统一凭证字段文案 key）"
     },
     {
       "file": "node/i18n/zh-CN.js",
-      "lines": 597,
+      "lines": 600,
       "batch": "不计入",
-      "reason": "语言资源表（本批次新增服务商切换、登录页与错误友好化文案 key）"
+      "reason": "语言资源表（本批次新增跨供应商统一凭证字段文案 key）"
     },
     {
       "file": "app/renderer/styles/vscode-theme.css",

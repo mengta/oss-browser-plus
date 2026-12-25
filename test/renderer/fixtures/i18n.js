@@ -202,7 +202,7 @@ export const i18nFixture = {
 
       // 云端对象开发者工具工作台（object-editor）
       save: '保存',
-      'objectEditor.openWorkbench': '开发者工作台',
+      'objectEditor.openWorkbench': '编辑',
       'objectEditor.header.type': '类型',
       'objectEditor.header.encoding': '编码',
       'objectEditor.header.notUtf8': '非 UTF-8',
@@ -322,7 +322,7 @@ export const i18nFixture = {
       'auth.importConfig.placeholder':
         'Supports JSON / XML / YAML / key:value, e.g. accessKeyId=STS.xxx',
       save: 'Save',
-      'objectEditor.openWorkbench': 'Developer Workbench',
+      'objectEditor.openWorkbench': 'Edit',
       'objectEditor.header.type': 'Type',
       'objectEditor.header.encoding': 'Encoding',
       'objectEditor.header.notUtf8': 'Not UTF-8',
